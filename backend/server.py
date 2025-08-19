@@ -169,46 +169,64 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
     """Retrieve most relevant chunks for a query"""
     global vectorizer, content_vectors, scraped_data
     
-    if vectorizer is None or content_vectors is None:
+    if vectorizer is None or content_vectors is None or not scraped_data:
+        logging.warning("Vector index not available")
         return []
     
-    # Vectorize query
-    query_vector = vectorizer.transform([query])
-    
-    # Calculate similarities
-    similarities = cosine_similarity(query_vector, content_vectors).flatten()
-    
-    # Get top results
-    top_indices = similarities.argsort()[-max_results:][::-1]
-    
-    results = []
-    all_chunks = []
-    
-    # Rebuild chunks list to match indices
-    for content in scraped_data:
-        chunks = chunk_text(content.content)
-        for chunk in chunks:
-            all_chunks.append({
-                'text': chunk,
-                'url': content.url,
-                'company': content.company,
-                'title': content.title
-            })
-    
-    for idx in top_indices:
-        if idx < len(all_chunks) and similarities[idx] > 0.1:  # Minimum similarity threshold
-            chunk_data = all_chunks[idx]
-            results.append({
-                'text': chunk_data['text'],
-                'similarity': float(similarities[idx]),
-                'source': {
-                    'url': chunk_data['url'],
-                    'company': chunk_data['company'],
-                    'title': chunk_data['title']
-                }
-            })
-    
-    return results
+    try:
+        # Vectorize query
+        query_vector = vectorizer.transform([query])
+        
+        # Calculate similarities
+        similarities = cosine_similarity(query_vector, content_vectors).flatten()
+        
+        # Get top results with lower threshold
+        top_indices = similarities.argsort()[-max_results:][::-1]
+        
+        results = []
+        
+        # Rebuild chunks list to match indices
+        all_chunks = []
+        for content in scraped_data:
+            chunks = chunk_text(content.content)
+            for chunk in chunks:
+                all_chunks.append({
+                    'text': chunk,
+                    'url': content.url,
+                    'company': content.company,
+                    'title': content.title
+                })
+        
+        logging.info(f"Query: {query}")
+        logging.info(f"Total chunks available: {len(all_chunks)}")
+        logging.info(f"Similarities shape: {similarities.shape}")
+        logging.info(f"Max similarity: {max(similarities) if len(similarities) > 0 else 0}")
+        
+        for idx in top_indices:
+            if idx < len(all_chunks):
+                similarity = similarities[idx]
+                chunk_data = all_chunks[idx]
+                
+                logging.info(f"Chunk {idx}: similarity={similarity:.4f}")
+                
+                # Lower threshold for debugging
+                if similarity > 0.01:  # Much lower threshold
+                    results.append({
+                        'text': chunk_data['text'][:500] + '...' if len(chunk_data['text']) > 500 else chunk_data['text'],
+                        'similarity': float(similarity),
+                        'source': {
+                            'url': chunk_data['url'],
+                            'company': chunk_data['company'],
+                            'title': chunk_data['title']
+                        }
+                    })
+        
+        logging.info(f"Retrieved {len(results)} chunks for query: {query}")
+        return results
+        
+    except Exception as e:
+        logging.error(f"Error in retrieve_relevant_chunks: {str(e)}")
+        return []
 
 async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any]]) -> str:
     """Generate response using LLM with retrieved context"""
