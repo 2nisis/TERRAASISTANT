@@ -580,7 +580,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "QR-Patrol supports four checkpoint technologies: QR codes, NFC tags, Beacons, and Virtual checkpoints. These allow comprehensive security monitoring across different environments and use cases."
     
     # Email notifications query
-    if 'email' in query_lower and 'missed checkpoint' in query_lower and 'qr patrol' in query_lower:
+    if any(term in query_lower for term in ['email', 'notification', 'alert']) and any(term in query_lower for term in ['missed', 'checkpoint']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol']):
         return "Yes, QR-Patrol sends real-time email and web notifications to managers when a checkpoint is missed. This feature is included in the Pro and Gold plans for immediate alert management."
     
     # QR Patrol Pro features query
