@@ -506,10 +506,10 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
             results = []
             for pc in pricing_chunks[:max_results]:
                 chunk_data = pc['data']
-                # For pricing queries, include more text to ensure pricing info is captured
+                # For pricing queries, include much more text to ensure pricing info is captured
                 full_text = chunk_data['text']
-                if len(full_text) > 1000:
-                    full_text = full_text[:1000] + '...'
+                if len(full_text) > 2000:
+                    full_text = full_text[:2000] + '...'
                 
                 results.append({
                     'text': full_text,
