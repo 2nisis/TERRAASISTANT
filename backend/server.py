@@ -398,19 +398,20 @@ async def scrape_companies():
     
     for url, company in urls_to_scrape:
         try:
-            content = await scrape_website(url, company)
-            scraped_data.append(content)
+            content_list = await scrape_website_comprehensive(url, company)
+            scraped_data.extend(content_list)
             
             # Store in MongoDB
-            content_dict = content.dict()
-            content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
-            await db.scraped_content.replace_one(
-                {"url": url}, 
-                content_dict, 
-                upsert=True
-            )
+            for content in content_list:
+                content_dict = content.dict()
+                content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
+                await db.scraped_content.replace_one(
+                    {"url": content.url}, 
+                    content_dict, 
+                    upsert=True
+                )
             
-            logging.info(f"Successfully scraped {company} - {url}")
+            logging.info(f"Successfully scraped {len(content_list)} pages for {company} - {url}")
         except Exception as e:
             logging.error(f"Failed to scrape {company} - {url}: {str(e)}")
     
