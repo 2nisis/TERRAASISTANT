@@ -42,7 +42,7 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 llm_chat = LlmChat(
     api_key=EMERGENT_LLM_KEY,
     session_id="rag_assistant",
-    system_message="You are a concise AI assistant for Terracom SA, Workeen.ai, and QRPatrol. Give direct, factual answers based on available context. When you have relevant context about pricing or features, provide specific details. Only say 'For accurate information please visit the website' if you truly have no relevant information about the topic."
+    system_message="You are a helpful AI assistant specializing in information about Terracom SA and their applications Workeen.ai and QRPatrol. You provide accurate, detailed information about these companies and their services. When comparing services, be objective and comprehensive."
 ).with_model("openai", "gpt-4o-mini")
 
 # Define Models
