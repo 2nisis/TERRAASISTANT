@@ -320,10 +320,10 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
             # For pricing queries, prioritize chunks with pricing information
             pricing_chunks = []
             for i, chunk_data in enumerate(all_chunks):
-                chunk_text = chunk_data['text'].lower()
-                if any(keyword in chunk_text for keyword in ['pricing', 'price', 'cost', 'usd', '$', 'guard/mo', 'per month', 'per guard']):
+                text_content = chunk_data['text'].lower()
+                if any(keyword in text_content for keyword in ['pricing', 'price', 'cost', 'usd', '$', 'guard/mo', 'per month', 'per guard']):
                     # Calculate a simple keyword-based score
-                    score = sum(1 for keyword in pricing_keywords if keyword in chunk_text)
+                    score = sum(1 for keyword in pricing_keywords if keyword in text_content)
                     pricing_chunks.append({
                         'index': i,
                         'score': score,
