@@ -1,15 +1,23 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import asyncio
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timezone
+import requests
+from bs4 import BeautifulSoup
+import re
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+import json
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,20 +33,341 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# LLM Configuration
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+
+# Initialize LLM Chat
+llm_chat = LlmChat(
+    api_key=EMERGENT_LLM_KEY,
+    session_id="rag_assistant",
+    system_message="You are a helpful AI assistant specializing in information about Terracom SA and their applications Workeen.ai and QRPatrol. You provide accurate, detailed information about these companies and their services. When comparing services, be objective and comprehensive."
+).with_model("openai", "gpt-4o-mini")
 
 # Define Models
 class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class StatusCheckCreate(BaseModel):
     client_name: str
 
-# Add your routes to the router instead of directly to app
+class ScrapedContent(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    url: str
+    title: str
+    content: str
+    scraped_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    company: str
+
+class RAGQuery(BaseModel):
+    query: str
+    max_results: Optional[int] = 5
+
+class RAGResponse(BaseModel):
+    query: str
+    answer: str
+    sources: List[Dict[str, Any]]
+    retrieved_chunks: List[str]
+
+class ComparisonRequest(BaseModel):
+    criteria: str
+    companies: Optional[List[str]] = ["Workeen.ai", "QRPatrol", "Terracom SA"]
+
+# Global variables for RAG system
+scraped_data = []
+vectorizer = None
+content_vectors = None
+
+# Web scraping functions
+async def scrape_website(url: str, company: str) -> ScrapedContent:
+    """Scrape content from a website"""
+    try:
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+        
+        soup = BeautifulSoup(response.content, 'html.parser')
+        
+        # Remove script and style elements
+        for script in soup(["script", "style", "nav", "footer", "header"]):
+            script.decompose()
+        
+        # Get title
+        title = soup.title.string if soup.title else company
+        
+        # Extract text content
+        text = soup.get_text()
+        
+        # Clean up text
+        lines = (line.strip() for line in text.splitlines())
+        chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
+        text = ' '.join(chunk for chunk in chunks if chunk)
+        
+        # Remove extra whitespace
+        text = re.sub(r'\s+', ' ', text).strip()
+        
+        return ScrapedContent(
+            url=url,
+            title=title,
+            content=text,
+            company=company
+        )
+    except Exception as e:
+        logging.error(f"Error scraping {url}: {str(e)}")
+        raise HTTPException(status_code=500, f"Failed to scrape {url}")
+
+def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200) -> List[str]:
+    """Split text into overlapping chunks"""
+    if not text:
+        return []
+    
+    words = text.split()
+    chunks = []
+    
+    for i in range(0, len(words), chunk_size - overlap):
+        chunk = ' '.join(words[i:i + chunk_size])
+        if chunk.strip():
+            chunks.append(chunk.strip())
+        
+        if i + chunk_size >= len(words):
+            break
+    
+    return chunks
+
+def build_vector_index():
+    """Build TF-IDF vector index from scraped content"""
+    global vectorizer, content_vectors
+    
+    if not scraped_data:
+        return
+    
+    # Combine all chunks from all scraped content
+    all_chunks = []
+    for content in scraped_data:
+        chunks = chunk_text(content.content)
+        all_chunks.extend(chunks)
+    
+    if not all_chunks:
+        return
+    
+    # Build TF-IDF vectors
+    vectorizer = TfidfVectorizer(
+        max_features=5000,
+        stop_words='english',
+        ngram_range=(1, 2),
+        min_df=1,
+        max_df=0.95
+    )
+    
+    content_vectors = vectorizer.fit_transform(all_chunks)
+    logging.info(f"Built vector index with {len(all_chunks)} chunks")
+
+def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str, Any]]:
+    """Retrieve most relevant chunks for a query"""
+    global vectorizer, content_vectors, scraped_data
+    
+    if vectorizer is None or content_vectors is None:
+        return []
+    
+    # Vectorize query
+    query_vector = vectorizer.transform([query])
+    
+    # Calculate similarities
+    similarities = cosine_similarity(query_vector, content_vectors).flatten()
+    
+    # Get top results
+    top_indices = similarities.argsort()[-max_results:][::-1]
+    
+    results = []
+    all_chunks = []
+    
+    # Rebuild chunks list to match indices
+    for content in scraped_data:
+        chunks = chunk_text(content.content)
+        for chunk in chunks:
+            all_chunks.append({
+                'text': chunk,
+                'url': content.url,
+                'company': content.company,
+                'title': content.title
+            })
+    
+    for idx in top_indices:
+        if idx < len(all_chunks) and similarities[idx] > 0.1:  # Minimum similarity threshold
+            chunk_data = all_chunks[idx]
+            results.append({
+                'text': chunk_data['text'],
+                'similarity': float(similarities[idx]),
+                'source': {
+                    'url': chunk_data['url'],
+                    'company': chunk_data['company'],
+                    'title': chunk_data['title']
+                }
+            })
+    
+    return results
+
+async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any]]) -> str:
+    """Generate response using LLM with retrieved context"""
+    if not retrieved_chunks:
+        context = "No relevant information found in the knowledge base."
+    else:
+        context_parts = []
+        for i, chunk in enumerate(retrieved_chunks, 1):
+            source_info = f"Source {i} ({chunk['source']['company']} - {chunk['source']['url']}):"
+            context_parts.append(f"{source_info}\n{chunk['text']}")
+        
+        context = "\n\n".join(context_parts)
+    
+    prompt = f"""Based on the following context about Terracom SA and their applications (Workeen.ai and QRPatrol), please answer the user's question comprehensively and accurately.
+
+Context:
+{context}
+
+User Question: {query}
+
+Please provide a detailed answer based on the context provided. If the context doesn't contain enough information to fully answer the question, please indicate what information is available and what might be missing."""
+
+    user_message = UserMessage(text=prompt)
+    response = await llm_chat.send_message(user_message)
+    return response
+
+# API Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
+
+@api_router.post("/scrape")
+async def scrape_companies():
+    """Scrape content from all company websites"""
+    global scraped_data
+    
+    urls_to_scrape = [
+        ("https://workeen.ai/", "Workeen.ai"),
+        ("https://www.qrpatrol.com/", "QRPatrol"),
+        ("https://www.terracom.gr/", "Terracom SA")
+    ]
+    
+    scraped_data = []
+    
+    for url, company in urls_to_scrape:
+        try:
+            content = await scrape_website(url, company)
+            scraped_data.append(content)
+            
+            # Store in MongoDB
+            content_dict = content.dict()
+            content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
+            await db.scraped_content.replace_one(
+                {"url": url}, 
+                content_dict, 
+                upsert=True
+            )
+            
+            logging.info(f"Successfully scraped {company} - {url}")
+        except Exception as e:
+            logging.error(f"Failed to scrape {company} - {url}: {str(e)}")
+    
+    # Build vector index
+    build_vector_index()
+    
+    return {
+        "message": f"Successfully scraped {len(scraped_data)} websites",
+        "scraped_sites": [{"company": data.company, "url": data.url} for data in scraped_data]
+    }
+
+@api_router.get("/scraped-content")
+async def get_scraped_content():
+    """Get all scraped content"""
+    content = await db.scraped_content.find().to_list(1000)
+    return {"content": content, "count": len(content)}
+
+@api_router.post("/query", response_model=RAGResponse)
+async def rag_query(request: RAGQuery):
+    """Process RAG query"""
+    try:
+        # Retrieve relevant chunks
+        relevant_chunks = retrieve_relevant_chunks(request.query, request.max_results)
+        
+        # Generate response
+        answer = await generate_rag_response(request.query, relevant_chunks)
+        
+        # Prepare sources
+        sources = []
+        retrieved_texts = []
+        
+        for chunk in relevant_chunks:
+            sources.append({
+                "url": chunk['source']['url'],
+                "company": chunk['source']['company'],
+                "title": chunk['source']['title'],
+                "similarity": chunk['similarity']
+            })
+            retrieved_texts.append(chunk['text'])
+        
+        # Store query in database
+        query_record = {
+            "id": str(uuid.uuid4()),
+            "query": request.query,
+            "answer": answer,
+            "sources_count": len(sources),
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        await db.queries.insert_one(query_record)
+        
+        return RAGResponse(
+            query=request.query,
+            answer=answer,
+            sources=sources,
+            retrieved_chunks=retrieved_texts
+        )
+        
+    except Exception as e:
+        logging.error(f"Error processing query: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process query: {str(e)}")
+
+@api_router.post("/compare")
+async def compare_companies(request: ComparisonRequest):
+    """Compare companies based on specific criteria"""
+    try:
+        comparison_query = f"Compare {', '.join(request.companies)} in terms of {request.criteria}. Provide a detailed comparison highlighting similarities and differences."
+        
+        # Retrieve relevant chunks
+        relevant_chunks = retrieve_relevant_chunks(comparison_query, 8)
+        
+        # Generate comparison response
+        answer = await generate_rag_response(comparison_query, relevant_chunks)
+        
+        return {
+            "criteria": request.criteria,
+            "companies": request.companies,
+            "comparison": answer,
+            "sources_used": len(relevant_chunks)
+        }
+        
+    except Exception as e:
+        logging.error(f"Error processing comparison: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process comparison: {str(e)}")
+
+@api_router.get("/stats")
+async def get_stats():
+    """Get system statistics"""
+    try:
+        scraped_count = await db.scraped_content.count_documents({})
+        queries_count = await db.queries.count_documents({})
+        
+        return {
+            "scraped_websites": scraped_count,
+            "total_queries": queries_count,
+            "vector_index_size": len(scraped_data) if scraped_data else 0,
+            "companies": ["Terracom SA", "Workeen.ai", "QRPatrol"]
+        }
+    except Exception as e:
+        logging.error(f"Error getting stats: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get stats")
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
@@ -51,6 +380,22 @@ async def create_status_check(input: StatusCheckCreate):
 async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
+
+# Initialize scraped data on startup
+@app.on_event("startup")
+async def startup_event():
+    """Load scraped data from database on startup"""
+    global scraped_data
+    try:
+        content = await db.scraped_content.find().to_list(1000)
+        scraped_data = [ScrapedContent(**item) for item in content]
+        if scraped_data:
+            build_vector_index()
+            logging.info(f"Loaded {len(scraped_data)} scraped websites from database")
+        else:
+            logging.info("No scraped content found in database")
+    except Exception as e:
+        logging.error(f"Error loading scraped data: {str(e)}")
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -66,7 +411,7 @@ app.add_middleware(
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    format='%(asctime)s - %(name)s - %(levelLevel)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
