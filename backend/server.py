@@ -591,12 +591,32 @@ async def scrape_companies():
     
     urls_to_scrape = [
         ("https://workeen.ai/", "Workeen.ai"),
-        ("https://www.qrpatrol.com/", "QRPatrol"),
         ("https://www.terracom.gr/", "Terracom SA")
     ]
     
     scraped_data = []
     
+    # Enhanced QR-Patrol scraping first
+    try:
+        logging.info("Starting enhanced QR-Patrol scraping")
+        qrpatrol_content = await scrape_qrpatrol_comprehensive()
+        scraped_data.extend(qrpatrol_content)
+        
+        # Store in MongoDB
+        for content in qrpatrol_content:
+            content_dict = content.dict()
+            content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
+            await db.scraped_content.replace_one(
+                {"url": content.url}, 
+                content_dict, 
+                upsert=True
+            )
+        
+        logging.info(f"Enhanced QR-Patrol scraping completed: {len(qrpatrol_content)} pages")
+    except Exception as e:
+        logging.error(f"Failed to scrape QR-Patrol: {str(e)}")
+    
+    # Regular scraping for other companies
     for url, company in urls_to_scrape:
         try:
             content_list = await scrape_website_complete(url, company)
@@ -620,7 +640,7 @@ async def scrape_companies():
     build_vector_index()
     
     return {
-        "message": f"Successfully scraped {len(scraped_data)} pages from {len(urls_to_scrape)} companies",
+        "message": f"Successfully scraped {len(scraped_data)} pages from companies (Enhanced QR-Patrol + Workeen.ai + Terracom SA)",
         "scraped_pages": [{"company": data.company, "url": data.url, "title": data.title} for data in scraped_data],
         "total_pages": len(scraped_data)
     }
