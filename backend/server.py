@@ -142,28 +142,51 @@ def build_vector_index():
     global vectorizer, content_vectors
     
     if not scraped_data:
+        logging.warning("No scraped data available for indexing")
         return
     
     # Combine all chunks from all scraped content
     all_chunks = []
     for content in scraped_data:
-        chunks = chunk_text(content.content)
+        chunks = chunk_text(content.content, chunk_size=500, overlap=100)  # Smaller chunks
         all_chunks.extend(chunks)
     
     if not all_chunks:
+        logging.warning("No chunks generated from scraped content")
         return
     
-    # Build TF-IDF vectors
+    logging.info(f"Building vector index with {len(all_chunks)} chunks")
+    
+    # Build TF-IDF vectors with better settings
     vectorizer = TfidfVectorizer(
-        max_features=5000,
+        max_features=1000,  # Reduced features
         stop_words='english',
         ngram_range=(1, 2),
-        min_df=1,
-        max_df=0.95
+        min_df=1,  # Include all terms
+        max_df=0.8,  # Less restrictive max frequency
+        lowercase=True,
+        strip_accents='unicode',
+        token_pattern=r'\b\w+\b'  # Better tokenization
     )
     
-    content_vectors = vectorizer.fit_transform(all_chunks)
-    logging.info(f"Built vector index with {len(all_chunks)} chunks")
+    try:
+        content_vectors = vectorizer.fit_transform(all_chunks)
+        logging.info(f"Successfully built vector index: {content_vectors.shape}")
+        
+        # Log some debug info
+        feature_names = vectorizer.get_feature_names_out()
+        logging.info(f"Vocabulary size: {len(feature_names)}")
+        logging.info(f"Sample features: {feature_names[:10].tolist()}")
+        
+        # Test with sample chunk
+        if len(all_chunks) > 0:
+            sample_vector = vectorizer.transform([all_chunks[0]])
+            logging.info(f"Sample vector density: {sample_vector.nnz / sample_vector.shape[1]:.4f}")
+            
+    except Exception as e:
+        logging.error(f"Error building vector index: {str(e)}")
+        vectorizer = None
+        content_vectors = None
 
 def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str, Any]]:
     """Retrieve most relevant chunks for a query"""
