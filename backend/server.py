@@ -82,17 +82,25 @@ vectorizer = None
 content_vectors = None
 
 # Web scraping functions
-def get_page_links(url: str, base_domain: str) -> List[str]:
-    """Get important page links from a website"""
+def get_all_page_links(url: str, base_domain: str, visited: set = None, max_depth: int = 3, current_depth: int = 0) -> List[str]:
+    """Recursively get all page links from a website"""
+    if visited is None:
+        visited = set()
+    
+    if current_depth >= max_depth or url in visited:
+        return []
+    
+    visited.add(url)
+    links = set()
+    
     try:
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
         }
-        response = requests.get(url, headers=headers, timeout=10)
+        response = requests.get(url, headers=headers, timeout=15)
         response.raise_for_status()
         
         soup = BeautifulSoup(response.content, 'html.parser')
-        links = set()
         
         # Get all links
         for link in soup.find_all('a', href=True):
@@ -100,54 +108,92 @@ def get_page_links(url: str, base_domain: str) -> List[str]:
             full_url = urljoin(url, href)
             
             # Only include links from the same domain
-            if urlparse(full_url).netloc == base_domain:
-                # Skip anchors, downloads, and irrelevant pages
-                if not any(x in full_url.lower() for x in ['#', '.pdf', '.doc', '.zip', 'mailto:', 'tel:']):
-                    # Prioritize important pages
-                    if any(keyword in href.lower() for keyword in ['pricing', 'price', 'features', 'about', 'services', 'product', 'plans', 'costs']):
-                        links.add(full_url)
+            parsed_url = urlparse(full_url)
+            if parsed_url.netloc == base_domain:
+                # Clean URL (remove fragments and query params for deduplication)
+                clean_url = f"{parsed_url.scheme}://{parsed_url.netloc}{parsed_url.path}"
+                if clean_url.endswith('/'):
+                    clean_url = clean_url[:-1]
+                
+                # Skip certain file types and irrelevant pages
+                skip_patterns = [
+                    '#', '.pdf', '.doc', '.docx', '.zip', '.rar', '.exe',
+                    'mailto:', 'tel:', 'javascript:', 'wp-admin', 'wp-login',
+                    '/feed', '/rss', '.xml', '.json', '/search', '/tag/',
+                    '/category/', '/archive/', '/wp-', '/admin'
+                ]
+                
+                if not any(pattern in full_url.lower() for pattern in skip_patterns):
+                    links.add(clean_url)
         
-        return list(links)[:10]  # Limit to 10 pages per website
+        # Recursively get links from found pages (up to max_depth)
+        if current_depth < max_depth - 1:
+            for link in list(links)[:20]:  # Limit recursive crawling to prevent infinite loops
+                if link not in visited:
+                    time.sleep(0.5)  # Be respectful
+                    sub_links = get_all_page_links(link, base_domain, visited, max_depth, current_depth + 1)
+                    links.update(sub_links)
+        
+        return list(links)
         
     except Exception as e:
         logging.error(f"Error getting links from {url}: {str(e)}")
         return []
 
-async def scrape_website_comprehensive(base_url: str, company: str) -> List[ScrapedContent]:
-    """Scrape multiple pages from a website comprehensively"""
+async def scrape_website_complete(base_url: str, company: str) -> List[ScrapedContent]:
+    """Scrape ALL pages from a website comprehensively"""
     scraped_pages = []
     
     # Get the base domain
     base_domain = urlparse(base_url).netloc
     
-    # Start with the main page
-    pages_to_scrape = [base_url]
+    logging.info(f"Starting comprehensive scrape of {company} ({base_url})")
     
-    # Get important page links
-    additional_links = get_page_links(base_url, base_domain)
-    pages_to_scrape.extend(additional_links)
+    # Get ALL page links recursively
+    all_links = get_all_page_links(base_url, base_domain, max_depth=3)
+    
+    # Always include the base URL
+    if base_url not in all_links:
+        all_links.insert(0, base_url)
+    
+    logging.info(f"Found {len(all_links)} pages to scrape for {company}")
     
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
     }
     
-    for page_url in pages_to_scrape:
+    successful_scrapes = 0
+    for i, page_url in enumerate(all_links):
         try:
-            logging.info(f"Scraping {page_url}")
-            response = requests.get(page_url, headers=headers, timeout=10)
+            logging.info(f"Scraping {company} [{i+1}/{len(all_links)}]: {page_url}")
+            response = requests.get(page_url, headers=headers, timeout=15)
             response.raise_for_status()
             
             soup = BeautifulSoup(response.content, 'html.parser')
             
             # Remove script and style elements
-            for script in soup(["script", "style", "nav", "footer", "header"]):
+            for script in soup(["script", "style", "nav", "footer", "header", "aside", "iframe", "noscript"]):
                 script.decompose()
             
             # Get title
             title = soup.title.string if soup.title else f"{company} - {page_url.split('/')[-1]}"
             
-            # Extract text content
-            text = soup.get_text()
+            # Extract main content - prioritize article, main, content areas
+            content_areas = soup.find_all(['main', 'article', 'section', 'div'])
+            if content_areas:
+                # Try to find the main content area
+                main_content = None
+                for area in content_areas:
+                    if area.get('class') and any(cls in str(area.get('class')).lower() for cls in ['content', 'main', 'article', 'post', 'body']):
+                        main_content = area
+                        break
+                
+                if main_content:
+                    text = main_content.get_text()
+                else:
+                    text = soup.get_text()
+            else:
+                text = soup.get_text()
             
             # Clean up text
             lines = (line.strip() for line in text.splitlines())
@@ -158,7 +204,7 @@ async def scrape_website_comprehensive(base_url: str, company: str) -> List[Scra
             text = re.sub(r'\s+', ' ', text).strip()
             
             # Only include pages with substantial content
-            if len(text) > 500:
+            if len(text) > 200:  # Lower threshold to capture more pages
                 content = ScrapedContent(
                     url=page_url,
                     title=title.strip(),
@@ -166,20 +212,23 @@ async def scrape_website_comprehensive(base_url: str, company: str) -> List[Scra
                     company=company
                 )
                 scraped_pages.append(content)
+                successful_scrapes += 1
                 
                 # Add delay to be respectful to the server
                 time.sleep(1)
+            else:
+                logging.info(f"Skipping {page_url} - insufficient content ({len(text)} chars)")
                 
         except Exception as e:
             logging.error(f"Error scraping {page_url}: {str(e)}")
             continue
     
-    logging.info(f"Successfully scraped {len(scraped_pages)} pages for {company}")
+    logging.info(f"Successfully scraped {successful_scrapes} pages for {company} (total found: {len(all_links)})")
     return scraped_pages
 
 async def scrape_website(url: str, company: str) -> ScrapedContent:
     """Scrape content from a website - legacy function for compatibility"""
-    comprehensive_results = await scrape_website_comprehensive(url, company)
+    comprehensive_results = await scrape_website_complete(url, company)
     if comprehensive_results:
         return comprehensive_results[0]  # Return the first result for compatibility
     else:
@@ -444,7 +493,7 @@ async def scrape_companies():
     
     for url, company in urls_to_scrape:
         try:
-            content_list = await scrape_website_comprehensive(url, company)
+            content_list = await scrape_website_complete(url, company)
             scraped_data.extend(content_list)
             
             # Store in MongoDB
