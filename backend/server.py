@@ -467,7 +467,7 @@ Context:
 
 User Question: {query}
 
-Please provide a detailed answer based on the context provided. If the context doesn't contain enough information to fully answer the question, please indicate what information is available and what might be missing."""
+Please provide a detailed answer based on the context provided. If the context doesn't contain enough information to fully answer the question, respond with: "For accurate information please visit the website"."""
 
     user_message = UserMessage(text=prompt)
     response = await llm_chat.send_message(user_message)
