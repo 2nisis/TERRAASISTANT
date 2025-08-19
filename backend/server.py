@@ -299,18 +299,7 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
         return []
     
     try:
-        # Vectorize query
-        query_vector = vectorizer.transform([query])
-        
-        # Calculate similarities
-        similarities = cosine_similarity(query_vector, content_vectors).flatten()
-        
-        # Get top results with lower threshold
-        top_indices = similarities.argsort()[-max_results:][::-1]
-        
-        results = []
-        
-        # Rebuild chunks list to match indices
+        # Rebuild chunks list
         all_chunks = []
         for content in scraped_data:
             chunks = chunk_text(content.content, chunk_size=500, overlap=100)
@@ -322,35 +311,57 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
                     'title': content.title
                 })
         
-        logging.info(f"Query: {query}")
-        logging.info(f"Total chunks available: {len(all_chunks)}")
-        logging.info(f"Similarities shape: {similarities.shape}")
-        logging.info(f"Max similarity: {max(similarities) if len(similarities) > 0 else 0}")
+        # Check if this is a pricing query
+        pricing_keywords = ['pricing', 'price', 'cost', 'how much', 'expensive', 'cheap', 'usd', 'dollar', '$', 'fee', 'subscription', 'plan']
+        is_pricing_query = any(keyword in query.lower() for keyword in pricing_keywords)
         
-        # Debug: Check if pricing chunks exist
-        pricing_chunks = []
-        for i, chunk_data in enumerate(all_chunks):
-            if any(keyword in chunk_data['text'].lower() for keyword in ['pricing', 'price', 'cost', 'usd', '$', 'guard/mo', '4.91', '2.46', '9.25']):
-                pricing_chunks.append({
-                    'index': i,
-                    'similarity': similarities[i] if i < len(similarities) else 0,
-                    'url': chunk_data['url'],
-                    'preview': chunk_data['text'][:200]
+        if is_pricing_query:
+            logging.info(f"Detected pricing query: {query}")
+            # For pricing queries, prioritize chunks with pricing information
+            pricing_chunks = []
+            for i, chunk_data in enumerate(all_chunks):
+                chunk_text = chunk_data['text'].lower()
+                if any(keyword in chunk_text for keyword in ['pricing', 'price', 'cost', 'usd', '$', 'guard/mo', 'per month', 'per guard']):
+                    # Calculate a simple keyword-based score
+                    score = sum(1 for keyword in pricing_keywords if keyword in chunk_text)
+                    pricing_chunks.append({
+                        'index': i,
+                        'score': score,
+                        'data': chunk_data
+                    })
+            
+            # Sort by score and take top results
+            pricing_chunks.sort(key=lambda x: x['score'], reverse=True)
+            
+            results = []
+            for pc in pricing_chunks[:max_results]:
+                chunk_data = pc['data']
+                results.append({
+                    'text': chunk_data['text'][:500] + '...' if len(chunk_data['text']) > 500 else chunk_data['text'],
+                    'similarity': float(pc['score'] / 10.0),  # Normalize score to similarity-like value
+                    'source': {
+                        'url': chunk_data['url'],
+                        'company': chunk_data['company'],
+                        'title': chunk_data['title']
+                    }
                 })
+            
+            logging.info(f"Found {len(pricing_chunks)} pricing chunks, returning {len(results)} results")
+            if results:
+                return results
         
-        logging.info(f"Found {len(pricing_chunks)} pricing-related chunks:")
-        for pc in pricing_chunks[:3]:  # Log first 3
-            logging.info(f"  Chunk {pc['index']}: sim={pc['similarity']:.4f}, url={pc['url']}, preview={pc['preview'][:100]}...")
+        # Fall back to regular vector search
+        query_vector = vectorizer.transform([query])
+        similarities = cosine_similarity(query_vector, content_vectors).flatten()
+        top_indices = similarities.argsort()[-max_results:][::-1]
         
+        results = []
         for idx in top_indices:
             if idx < len(all_chunks):
                 similarity = similarities[idx]
                 chunk_data = all_chunks[idx]
                 
-                logging.info(f"Chunk {idx}: similarity={similarity:.4f}, url={chunk_data['url']}")
-                
-                # Much lower threshold for debugging
-                if similarity > 0.001:
+                if similarity > 0.001:  # Lower threshold
                     results.append({
                         'text': chunk_data['text'][:500] + '...' if len(chunk_data['text']) > 500 else chunk_data['text'],
                         'similarity': float(similarity),
@@ -361,7 +372,7 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
                         }
                     })
         
-        logging.info(f"Retrieved {len(results)} chunks for query: {query}")
+        logging.info(f"Vector search retrieved {len(results)} chunks for query: {query}")
         return results
         
     except Exception as e:
