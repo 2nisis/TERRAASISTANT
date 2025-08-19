@@ -337,12 +337,12 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
             for pc in pricing_chunks[:max_results]:
                 chunk_data = pc['data']
                 # For pricing queries, include more text to ensure pricing info is captured
-                chunk_text = chunk_data['text']
-                if len(chunk_text) > 1000:
-                    chunk_text = chunk_text[:1000] + '...'
+                full_text = chunk_data['text']
+                if len(full_text) > 1000:
+                    full_text = full_text[:1000] + '...'
                 
                 results.append({
-                    'text': chunk_text,
+                    'text': full_text,
                     'similarity': float(pc['score'] / 10.0),  # Normalize score to similarity-like value
                     'source': {
                         'url': chunk_data['url'],
