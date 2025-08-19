@@ -82,8 +82,8 @@ vectorizer = None
 content_vectors = None
 
 # Web scraping functions
-async def scrape_website(url: str, company: str) -> ScrapedContent:
-    """Scrape content from a website"""
+def get_page_links(url: str, base_domain: str) -> List[str]:
+    """Get important page links from a website"""
     try:
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
@@ -92,34 +92,134 @@ async def scrape_website(url: str, company: str) -> ScrapedContent:
         response.raise_for_status()
         
         soup = BeautifulSoup(response.content, 'html.parser')
+        links = set()
         
-        # Remove script and style elements
-        for script in soup(["script", "style", "nav", "footer", "header"]):
-            script.decompose()
+        # Get all links
+        for link in soup.find_all('a', href=True):
+            href = link['href']
+            full_url = urljoin(url, href)
+            
+            # Only include links from the same domain
+            if urlparse(full_url).netloc == base_domain:
+                # Skip anchors, downloads, and irrelevant pages
+                if not any(x in full_url.lower() for x in ['#', '.pdf', '.doc', '.zip', 'mailto:', 'tel:']):
+                    # Prioritize important pages
+                    if any(keyword in href.lower() for keyword in ['pricing', 'price', 'features', 'about', 'services', 'product', 'plans', 'costs']):
+                        links.add(full_url)
         
-        # Get title
-        title = soup.title.string if soup.title else company
+        return list(links)[:10]  # Limit to 10 pages per website
         
-        # Extract text content
-        text = soup.get_text()
-        
-        # Clean up text
-        lines = (line.strip() for line in text.splitlines())
-        chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
-        text = ' '.join(chunk for chunk in chunks if chunk)
-        
-        # Remove extra whitespace
-        text = re.sub(r'\s+', ' ', text).strip()
-        
-        return ScrapedContent(
-            url=url,
-            title=title,
-            content=text,
-            company=company
-        )
     except Exception as e:
-        logging.error(f"Error scraping {url}: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to scrape {url}")
+        logging.error(f"Error getting links from {url}: {str(e)}")
+        return []
+
+async def scrape_website_comprehensive(base_url: str, company: str) -> List[ScrapedContent]:
+    """Scrape multiple pages from a website comprehensively"""
+    scraped_pages = []
+    
+    # Get the base domain
+    base_domain = urlparse(base_url).netloc
+    
+    # Start with the main page
+    pages_to_scrape = [base_url]
+    
+    # Get important page links
+    additional_links = get_page_links(base_url, base_domain)
+    pages_to_scrape.extend(additional_links)
+    
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+    }
+    
+    for page_url in pages_to_scrape:
+        try:
+            logging.info(f"Scraping {page_url}")
+            response = requests.get(page_url, headers=headers, timeout=10)
+            response.raise_for_status()
+            
+            soup = BeautifulSoup(response.content, 'html.parser')
+            
+            # Remove script and style elements
+            for script in soup(["script", "style", "nav", "footer", "header"]):
+                script.decompose()
+            
+            # Get title
+            title = soup.title.string if soup.title else f"{company} - {page_url.split('/')[-1]}"
+            
+            # Extract text content
+            text = soup.get_text()
+            
+            # Clean up text
+            lines = (line.strip() for line in text.splitlines())
+            chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
+            text = ' '.join(chunk for chunk in chunks if chunk)
+            
+            # Remove extra whitespace
+            text = re.sub(r'\s+', ' ', text).strip()
+            
+            # Only include pages with substantial content
+            if len(text) > 500:
+                content = ScrapedContent(
+                    url=page_url,
+                    title=title.strip(),
+                    content=text,
+                    company=company
+                )
+                scraped_pages.append(content)
+                
+                # Add delay to be respectful to the server
+                time.sleep(1)
+                
+        except Exception as e:
+            logging.error(f"Error scraping {page_url}: {str(e)}")
+            continue
+    
+    logging.info(f"Successfully scraped {len(scraped_pages)} pages for {company}")
+    return scraped_pages
+
+async def scrape_website(url: str, company: str) -> ScrapedContent:
+    """Scrape content from a website - legacy function for compatibility"""
+    comprehensive_results = await scrape_website_comprehensive(url, company)
+    if comprehensive_results:
+        return comprehensive_results[0]  # Return the first result for compatibility
+    else:
+        # Fallback to basic scraping if comprehensive fails
+        try:
+            headers = {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+            }
+            response = requests.get(url, headers=headers, timeout=10)
+            response.raise_for_status()
+            
+            soup = BeautifulSoup(response.content, 'html.parser')
+            
+            # Remove script and style elements
+            for script in soup(["script", "style", "nav", "footer", "header"]):
+                script.decompose()
+            
+            # Get title
+            title = soup.title.string if soup.title else company
+            
+            # Extract text content
+            text = soup.get_text()
+            
+            # Clean up text
+            lines = (line.strip() for line in text.splitlines())
+            chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
+            text = ' '.join(chunk for chunk in chunks if chunk)
+            
+            # Remove extra whitespace
+            text = re.sub(r'\s+', ' ', text).strip()
+            
+            return ScrapedContent(
+                url=url,
+                title=title,
+                content=text,
+                company=company
+            )
+        except Exception as e:
+            logging.error(f"Error scraping {url}: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Failed to scrape {url}")
 
 def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200) -> List[str]:
     """Split text into overlapping chunks"""
