@@ -117,7 +117,7 @@ async def scrape_website(url: str, company: str) -> ScrapedContent:
         )
     except Exception as e:
         logging.error(f"Error scraping {url}: {str(e)}")
-        raise HTTPException(status_code=500, f"Failed to scrape {url}")
+        raise HTTPException(status_code=500, detail=f"Failed to scrape {url}")
 
 def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200) -> List[str]:
     """Split text into overlapping chunks"""
