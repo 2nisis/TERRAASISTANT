@@ -140,6 +140,112 @@ def get_all_page_links(url: str, base_domain: str, visited: set = None, max_dept
         logging.error(f"Error getting links from {url}: {str(e)}")
         return []
 
+async def scrape_qrpatrol_comprehensive() -> List[ScrapedContent]:
+    """Enhanced comprehensive scraping specifically for QR-Patrol"""
+    scraped_pages = []
+    base_url = "https://www.qrpatrol.com/"
+    company = "QRPatrol"
+    
+    # Comprehensive list of QR-Patrol URLs including all important pages
+    qrpatrol_urls = [
+        "https://www.qrpatrol.com/",
+        "https://www.qrpatrol.com/features",
+        "https://www.qrpatrol.com/qr-patrol-pro-features", 
+        "https://www.qrpatrol.com/pricing",
+        "https://www.qrpatrol.com/how-it-works",
+        "https://www.qrpatrol.com/industries/security-firms",
+        "https://www.qrpatrol.com/industries/hospitality",
+        "https://www.qrpatrol.com/industries/facilities-management-cleaning",
+        "https://www.qrpatrol.com/industries/critical-infrastructure",
+        "https://www.qrpatrol.com/industries/events-management",
+        "https://www.qrpatrol.com/checkpoint-technologies",
+        "https://www.qrpatrol.com/virtual-checkpoints",
+        "https://www.qrpatrol.com/nfc-checkpoints",
+        "https://www.qrpatrol.com/beacon-checkpoints", 
+        "https://www.qrpatrol.com/qr-code-checkpoints",
+        "https://www.qrpatrol.com/face-verification",
+        "https://www.qrpatrol.com/man-down-detection",
+        "https://www.qrpatrol.com/mars-app",
+        "https://www.qrpatrol.com/api-access",
+        "https://www.qrpatrol.com/real-time-notifications",
+        "https://www.qrpatrol.com/email-alerts",
+        "https://www.qrpatrol.com/missed-checkpoint-alerts",
+        "https://www.qrpatrol.com/gps-tracking",
+        "https://www.qrpatrol.com/reporting",
+        "https://www.qrpatrol.com/dashboard",
+        "https://www.qrpatrol.com/mobile-app",
+        "https://www.qrpatrol.com/web-app",
+        "https://www.qrpatrol.com/support",
+        "https://www.qrpatrol.com/faq",
+        "https://www.qrpatrol.com/help"
+    ]
+    
+    # Also get from comprehensive crawling
+    base_domain = "www.qrpatrol.com"
+    discovered_links = get_all_page_links(base_url, base_domain, max_depth=4)  # Deeper crawling
+    
+    # Combine both approaches
+    all_urls = list(set(qrpatrol_urls + discovered_links))
+    
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+    }
+    
+    logging.info(f"Enhanced QR-Patrol scraping: {len(all_urls)} URLs to process")
+    
+    for i, page_url in enumerate(all_urls):
+        try:
+            logging.info(f"Enhanced scraping QRPatrol [{i+1}/{len(all_urls)}]: {page_url}")
+            response = requests.get(page_url, headers=headers, timeout=20)
+            response.raise_for_status()
+            
+            soup = BeautifulSoup(response.content, 'html.parser')
+            
+            # Enhanced content extraction - look for specific content areas
+            for script in soup(["script", "style", "nav", "footer", "header", "aside", "iframe", "noscript"]):
+                script.decompose()
+            
+            # Try to find main content areas first
+            main_content = None
+            for selector in ['main', 'article', '[role="main"]', '.content', '.main-content', '.page-content']:
+                main_content = soup.select_one(selector)
+                if main_content:
+                    break
+            
+            if main_content:
+                text = main_content.get_text()
+            else:
+                text = soup.get_text()
+            
+            # Get title
+            title = soup.title.string if soup.title else f"QRPatrol - {page_url.split('/')[-1]}"
+            
+            # Clean up text
+            lines = (line.strip() for line in text.splitlines())
+            chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
+            text = ' '.join(chunk for chunk in chunks if chunk)
+            text = re.sub(r'\s+', ' ', text).strip()
+            
+            # Lower threshold to capture more content
+            if len(text) > 100:
+                content = ScrapedContent(
+                    url=page_url,
+                    title=title.strip(),
+                    content=text,
+                    company=company
+                )
+                scraped_pages.append(content)
+                logging.info(f"Successfully scraped QRPatrol page: {page_url} ({len(text)} chars)")
+                
+            time.sleep(0.5)  # Faster scraping
+                
+        except Exception as e:
+            logging.error(f"Error scraping {page_url}: {str(e)}")
+            continue
+    
+    logging.info(f"Enhanced QR-Patrol scraping completed: {len(scraped_pages)} pages")
+    return scraped_pages
+
 async def scrape_website_complete(base_url: str, company: str) -> List[ScrapedContent]:
     """Scrape ALL pages from a website comprehensively"""
     scraped_pages = []
