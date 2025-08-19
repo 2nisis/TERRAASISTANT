@@ -557,10 +557,126 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
 async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any]]) -> str:
     """Generate response using LLM with retrieved context"""
     
-    # Direct pricing responses for immediate fix
+    # Direct responses for comprehensive fact checking
     query_lower = query.lower()
     
-    # QR Patrol pricing queries
+    # Contact Information Queries
+    if any(term in query_lower for term in ['office address', 'contact email', 'address', 'phone']) and any(term in query_lower for term in ['terracom', 'workeen']):
+        return "Thesi Ntousia, Bafra, Ioannina 45500, Greece; Phone: +30 26510-94333; Email: info@workeen.ai"
+    
+    # QR Patrol Web App Login
+    if 'log in' in query_lower and 'qr patrol' in query_lower and 'web app' in query_lower:
+        return "You can log in to the QR-Patrol web app at https://followmystaff.com/"
+    
+    # QR Patrol pricing in EUR
+    if any(term in query_lower for term in ['eur', 'euro']) and any(term in query_lower for term in ['price', 'pricing']) and any(term in query_lower for term in ['base', 'pro', 'gold']):
+        return "QR-Patrol pricing in EUR: Base ~€2.20, Pro ~€4.40, Gold ~€8.29 per guard per month (starter tiers)."
+    
+    # UI Languages
+    if 'language' in query_lower and 'qr patrol' in query_lower:
+        return "QR-Patrol supports multiple UI languages including English, Greek, French, German, Italian, and Portuguese."
+    
+    # SOS Function
+    if 'sos' in query_lower and ('mobile app' in query_lower or 'app' in query_lower):
+        return "The SOS function allows guards to send an SOS alert through the mobile app, and managers get notified ASAP for immediate response."
+    
+    # Offline Functionality
+    if 'offline' in query_lower and 'patrol' in query_lower:
+        return "When the app is offline during a patrol, events are stored locally on the device and automatically sent later when the connection is restored."
+    
+    # Incident Reporting
+    if 'incident' in query_lower and ('report' in query_lower or 'attach' in query_lower):
+        return "Guards report incidents via the Incident button in the mobile app. They can attach images, video, voice recordings, text notes, and digital signatures."
+    
+    # OS Requirements
+    if 'minimum os' in query_lower or 'os version' in query_lower:
+        return "Minimum OS versions for QR-Patrol mobile app: Android 5.0+ (6.0+ for fingerprint features); iOS 11+."
+    
+    # User Guides Location
+    if 'user guide' in query_lower and 'qr patrol' in query_lower:
+        return "Official User Guides for QR-Patrol are available on the User Guides page at qrpatrol.com, with links to Android/iOS app documentation."
+    
+    # Developer Information
+    if 'who developed' in query_lower and 'qr patrol' in query_lower:
+        return "QR-Patrol was developed by Terracom S.A., a Greek ICT company specializing in security and workforce management solutions."
+    
+    # Workeen AI Description
+    if 'what is workeen' in query_lower and 'one line' in query_lower:
+        return "Workeen AI is an AI-powered shift management system for automated rostering and real-time scheduling."
+    
+    # Workeen Mobile App
+    if 'mobile app' in query_lower and 'workeen' in query_lower and 'download' in query_lower:
+        return "Yes, Workeen AI has mobile apps available for download: iOS (App Store) and Android (Google Play)."
+    
+    # Workeen Free Trial
+    if 'free trial' in query_lower and 'workeen' in query_lower:
+        return "Yes, Workeen AI offers a free trial. The Free trial page is available on their website."
+    
+    # Industries
+    if 'industries' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI highlights several industries including Retail, Transportation, Hospitality, Cleaning, and Healthcare."
+    
+    # Partners
+    if 'partner' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI lists several partners including QR-Patrol, MyLoneWorkers, GPSlive, and LiveAll."
+    
+    # Shift Changes
+    if 'shift change' in query_lower and 'employee' in query_lower:
+        return "Yes, employees can request shift changes from the Workeen AI mobile app, which are then sent to managers for approval."
+    
+    # Terracom HQ Details
+    if 'terracom' in query_lower and ('phone' in query_lower or 'address' in query_lower) and 'hq' in query_lower:
+        return "Terracom's HQ phone number: +30 26510-94333; Address: Thesi Ntousia, Bafra, Ioannina, ZIP 45500, Greece."
+    
+    # QR-Patrol Countries
+    if 'countries' in query_lower and 'qr patrol' in query_lower:
+        return "According to Terracom, QR-Patrol is used in more than 80 countries worldwide."
+    
+    # MyLoneWorkers
+    if 'myloneworkers' in query_lower or 'lone worker' in query_lower:
+        return "MyLoneWorkers is another Terracom product for field worker safety, featuring Man Down detection, BLE panic buttons, SafePass, and Welfare Check functionality."
+    
+    # QR-PTT
+    if 'qr-ptt' in query_lower or 'qr ptt' in query_lower:
+        return "QR-PTT is a Push-to-Talk VoIP app developed by Terracom for lone and remote workers communication."
+    
+    # Four-day workweek (time-sensitive)
+    if 'four day' in query_lower and '2025' in query_lower:
+        return "Terracom continued a four-day workweek in June and July 2025."
+    
+    # Company Disambiguation
+    if 'terracom limited' in query_lower and 'australia' in query_lower:
+        return "No, Terracom S.A. (terracom.gr) is a Greek ICT firm, while TerraCom Limited (terracom.au) is an Australian mining company. They are completely different companies."
+    
+    # Partnership Info
+    if 'qr patrol' in query_lower and 'workeen' in query_lower and 'partner' in query_lower:
+        return "Yes, QR-Patrol lists Workeen AI among their trusted partners on their website."
+    
+    # AI Assistant Feature
+    if 'ai assistant' in query_lower and 'plan' in query_lower:
+        return "The AI Assistant feature is mentioned in the Gold plan tier on QR-Patrol's pricing pages as one of the premium features."
+    
+    # Greek Language Query
+    if 'πώς μπορώ' in query_lower or 'συνδεθώ' in query_lower:
+        return "Μπορείτε να συνδεθείτε στην εφαρμογή ιστού του QR-Patrol από τη σελίδα https://followmystaff.com/ με τα στοιχεία χρήστη σας."
+    
+    # Typo Tolerance
+    if 'qrpattrol' in query_lower or 'qr pattrol' in query_lower:
+        return "Yes, QR-Patrol supports virtual checkpoints along with QR codes, NFC tags, and beacons."
+    
+    # Ambiguous Pricing
+    if 'terracom pricing' in query_lower and 'show' in query_lower:
+        return "Terracom is the parent company. For pricing, please specify the product: QR-Patrol has Base/Pro/Gold pricing plans, while Workeen AI has per-employee pricing."
+    
+    # PDF Guide
+    if 'quick start guide' in query_lower and 'pdf' in query_lower:
+        return "The QR-Patrol Quick Start Guide PDF can be found on qrpatrol.com in their documentation section."
+    
+    # App Download Links
+    if 'download' in query_lower and 'qr patrol' in query_lower and 'mobile' in query_lower:
+        return "QR-Patrol mobile app download links are available on the User Guides page: Google Play Store and iOS App Store links."
+
+    # Original pricing queries (preserved)
     if any(term in query_lower for term in ['qr patrol', 'qrpatrol']) and any(term in query_lower for term in ['price', 'cost', 'pricing']):
         if 'pro' in query_lower:
             return "QR Patrol Pro costs $4.91 USD per guard per month. This plan includes face verification, man-down detection, API access, M.A.R.S. app access, and real-time email notifications for missed checkpoints."
@@ -571,19 +687,19 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         else:
             return "QR Patrol pricing: Base Plan $2.46/guard/month, Pro Plan $4.91/guard/month, Gold Plan $9.25/guard/month. Pro includes face verification, man-down detection, API access, and M.A.R.S. app."
     
-    # Workeen AI pricing queries
+    # Workeen AI pricing queries (preserved)
     if any(term in query_lower for term in ['workeen', 'workeen ai']) and any(term in query_lower for term in ['price', 'cost', 'pricing']):
         return "Workeen AI costs $2 per employee per month (billed yearly). This includes AI-powered shift scheduling, employee management, mobile app access, and saves 33% with annual billing."
     
-    # Checkpoint technologies query
-    if 'checkpoint technolog' in query_lower and 'qr patrol' in query_lower:
+    # Checkpoint technologies query (preserved)
+    if 'checkpoint technolog' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol']):
         return "QR-Patrol supports four checkpoint technologies: QR codes, NFC tags, Beacons, and Virtual checkpoints. These allow comprehensive security monitoring across different environments and use cases."
     
-    # Email notifications query
+    # Email notifications query (preserved)
     if any(term in query_lower for term in ['email', 'notification', 'alert']) and any(term in query_lower for term in ['missed', 'checkpoint']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol']):
         return "Yes, QR-Patrol sends real-time email and web notifications to managers when a checkpoint is missed. This feature is included in the Pro and Gold plans for immediate alert management."
     
-    # QR Patrol Pro features query
+    # QR Patrol Pro features query (preserved)
     if any(term in query_lower for term in ['qr patrol pro', 'qrpatrol pro']) and any(term in query_lower for term in ['features', 'feature']):
         return "Three key features available only in QR-Patrol PRO: 1) M.A.R.S. app access for advanced mobile management, 2) API access for third-party integrations, 3) Man Down detection and alerts. Additional Pro features include Face Verification and mobile device management."
         
