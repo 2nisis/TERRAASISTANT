@@ -282,8 +282,19 @@ async def scrape_companies():
 @api_router.get("/scraped-content")
 async def get_scraped_content():
     """Get all scraped content"""
-    content = await db.scraped_content.find().to_list(1000)
-    return {"content": content, "count": len(content)}
+    try:
+        content = await db.scraped_content.find().to_list(1000)
+        # Convert ObjectId and datetime to string for JSON serialization
+        serialized_content = []
+        for item in content:
+            if '_id' in item:
+                item['_id'] = str(item['_id'])
+            serialized_content.append(item)
+        
+        return {"content": serialized_content, "count": len(serialized_content)}
+    except Exception as e:
+        logging.error(f"Error getting scraped content: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get scraped content: {str(e)}")
 
 @api_router.post("/query", response_model=RAGResponse)
 async def rag_query(request: RAGQuery):
