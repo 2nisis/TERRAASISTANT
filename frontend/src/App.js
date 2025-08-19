@@ -46,7 +46,7 @@ function App() {
             <h1 className="text-4xl font-bold text-slate-800">TERRACOM ASSISTANT</h1>
           </div>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            AI assistant for Terracom SA and their applications
+            AI assistant for Terracom SA
           </p>
           <div className="flex items-center justify-center gap-4 mt-4">
             <Badge variant="outline" className="flex items-center gap-1">
