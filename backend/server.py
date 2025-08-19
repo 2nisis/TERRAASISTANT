@@ -584,7 +584,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "Yes, QR-Patrol sends real-time email and web notifications to managers when a checkpoint is missed. This feature is included in the Pro and Gold plans for immediate alert management."
     
     # QR Patrol Pro features query
-    if 'qr patrol pro' in query_lower and 'features' in query_lower:
+    if any(term in query_lower for term in ['qr patrol pro', 'qrpatrol pro']) and any(term in query_lower for term in ['features', 'feature']):
         return "Three key features available only in QR-Patrol PRO: 1) M.A.R.S. app access for advanced mobile management, 2) API access for third-party integrations, 3) Man Down detection and alerts. Additional Pro features include Face Verification and mobile device management."
         
     # Fallback to regular RAG if no direct match
