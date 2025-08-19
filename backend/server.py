@@ -315,15 +315,30 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
         pricing_keywords = ['pricing', 'price', 'cost', 'how much', 'expensive', 'cheap', 'usd', 'dollar', '$', 'fee', 'subscription', 'plan']
         is_pricing_query = any(keyword in query.lower() for keyword in pricing_keywords)
         
+        # Check if query mentions specific company
+        query_lower = query.lower()
+        specific_company = None
+        if 'workeen' in query_lower:
+            specific_company = 'workeen.ai'
+        elif 'qr patrol' in query_lower or 'qrpatrol' in query_lower:
+            specific_company = 'qrpatrol'
+        elif 'terracom' in query_lower:
+            specific_company = 'terracom sa'
+        
         if is_pricing_query:
-            logging.info(f"Detected pricing query: {query}")
+            logging.info(f"Detected pricing query: {query}, specific_company: {specific_company}")
             # For pricing queries, prioritize chunks with pricing information
             pricing_chunks = []
             for i, chunk_data in enumerate(all_chunks):
                 text_content = chunk_data['text'].lower()
-                if any(keyword in text_content for keyword in ['pricing', 'price', 'cost', 'usd', '$', 'guard/mo', 'per month', 'per guard']):
+                if any(keyword in text_content for keyword in ['pricing', 'price', 'cost', 'usd', '$', 'guard/mo', 'per month', 'per guard', 'per employee']):
                     # Calculate a simple keyword-based score
                     score = sum(1 for keyword in pricing_keywords if keyword in text_content)
+                    
+                    # Boost score significantly if this chunk is from the specific company mentioned
+                    if specific_company and specific_company in chunk_data['company'].lower():
+                        score += 10  # High boost for company match
+                    
                     pricing_chunks.append({
                         'index': i,
                         'score': score,
