@@ -335,7 +335,7 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
                 logging.info(f"Chunk {idx}: similarity={similarity:.4f}")
                 
                 # Lower threshold for debugging
-                if similarity > 0.01:  # Much lower threshold
+                if similarity > 0.001:  # Even lower threshold
                     results.append({
                         'text': chunk_data['text'][:500] + '...' if len(chunk_data['text']) > 500 else chunk_data['text'],
                         'similarity': float(similarity),
