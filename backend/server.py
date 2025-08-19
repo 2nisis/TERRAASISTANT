@@ -385,7 +385,7 @@ async def root():
 
 @api_router.post("/scrape")
 async def scrape_companies():
-    """Scrape content from all company websites"""
+    """Scrape content from all company websites comprehensively"""
     global scraped_data
     
     urls_to_scrape = [
@@ -419,8 +419,9 @@ async def scrape_companies():
     build_vector_index()
     
     return {
-        "message": f"Successfully scraped {len(scraped_data)} websites",
-        "scraped_sites": [{"company": data.company, "url": data.url} for data in scraped_data]
+        "message": f"Successfully scraped {len(scraped_data)} pages from {len(urls_to_scrape)} companies",
+        "scraped_pages": [{"company": data.company, "url": data.url, "title": data.title} for data in scraped_data],
+        "total_pages": len(scraped_data)
     }
 
 @api_router.get("/scraped-content")
