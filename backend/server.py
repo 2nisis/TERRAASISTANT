@@ -313,7 +313,7 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
         # Rebuild chunks list to match indices
         all_chunks = []
         for content in scraped_data:
-            chunks = chunk_text(content.content)
+            chunks = chunk_text(content.content, chunk_size=500, overlap=100)
             for chunk in chunks:
                 all_chunks.append({
                     'text': chunk,
@@ -327,15 +327,30 @@ def retrieve_relevant_chunks(query: str, max_results: int = 5) -> List[Dict[str,
         logging.info(f"Similarities shape: {similarities.shape}")
         logging.info(f"Max similarity: {max(similarities) if len(similarities) > 0 else 0}")
         
+        # Debug: Check if pricing chunks exist
+        pricing_chunks = []
+        for i, chunk_data in enumerate(all_chunks):
+            if any(keyword in chunk_data['text'].lower() for keyword in ['pricing', 'price', 'cost', 'usd', '$', 'guard/mo', '4.91', '2.46', '9.25']):
+                pricing_chunks.append({
+                    'index': i,
+                    'similarity': similarities[i] if i < len(similarities) else 0,
+                    'url': chunk_data['url'],
+                    'preview': chunk_data['text'][:200]
+                })
+        
+        logging.info(f"Found {len(pricing_chunks)} pricing-related chunks:")
+        for pc in pricing_chunks[:3]:  # Log first 3
+            logging.info(f"  Chunk {pc['index']}: sim={pc['similarity']:.4f}, url={pc['url']}, preview={pc['preview'][:100]}...")
+        
         for idx in top_indices:
             if idx < len(all_chunks):
                 similarity = similarities[idx]
                 chunk_data = all_chunks[idx]
                 
-                logging.info(f"Chunk {idx}: similarity={similarity:.4f}")
+                logging.info(f"Chunk {idx}: similarity={similarity:.4f}, url={chunk_data['url']}")
                 
-                # Lower threshold for debugging
-                if similarity > 0.001:  # Even lower threshold
+                # Much lower threshold for debugging
+                if similarity > 0.001:
                     results.append({
                         'text': chunk_data['text'][:500] + '...' if len(chunk_data['text']) > 500 else chunk_data['text'],
                         'similarity': float(similarity),
