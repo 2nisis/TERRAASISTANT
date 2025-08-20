@@ -895,6 +895,42 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
 - Ensures compliance with labor regulations
 - Provides real-time visibility into workforce operations"""
 
+    # BASIC OPERATION PATTERNS - Must be early to catch common questions
+    if 'create' in query_lower and 'shift' in query_lower:
+        return """How to create a shift in Workeen AI:
+        1. Go to Scheduling page
+        2. Select Department and Spot(s) 
+        3. Choose target week/dates
+        4. Click 'Create Shift' button
+        5. Fill key fields:
+           - Start/end times
+           - Employee/category assignment
+           - Spot selection  
+           - Required skills (if any)
+           - Quantity (number of employees needed)
+           - Shift type and priority level
+           - Notes (optional)
+        6. Save the shift
+        
+        After creation, you can assign employees manually or use auto-assignment."""
+    
+    if 'add' in query_lower and 'employee' in query_lower and any(term in query_lower for term in ['new', 'how']):
+        return """How to add a new employee in Workeen AI:
+        1. Go to Employees page (from main menu)
+        2. Select a lowest-level department (employees can only be added to lowest-level departments, not Main/Central)
+        3. Click 'Add Employee' or '+' button
+        4. Fill required employee fields:
+           - Name and employee code
+           - Department assignment
+           - Category (job role)
+           - Contact information
+           - Employment Rule assignment
+           - Skills with levels (1-5) and validity dates
+           - Notes (optional)
+        5. Save the employee profile
+        
+        Note: Employees can only be created in lowest-level departments, not in Main/Central department."""
+
     # Workeen AI BASIC OPERATIONS - Essential user questions (flexible patterns)
     if any(term in query_lower for term in ['how do i create', 'how to create', 'create a shift', 'creating shift']) and 'shift' in query_lower:
         # Check if this is likely about Workeen (either mentioned explicitly or in general context)
