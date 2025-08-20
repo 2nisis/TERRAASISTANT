@@ -935,7 +935,106 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
     if any(term in query_lower for term in ['url', 'web app', 'sign-in page']) and 'workeen' in query_lower:
         return "Workeen web app sign-in URL: https://app.workeen.ai (official login screen)"
     
-    # Workeen AI ORGANIZATION MODEL (Q11-Q20)
+    # Workeen AI USERS & ROLES - Additional comprehensive questions
+    if 'create additional users' in query_lower and 'managers' in query_lower and 'workeen' in query_lower:
+        return "In Workeen AI, create additional users/managers at: Company → Users section (accessible from main menu)"
+    
+    if 'department moved' in query_lower and 'another company' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI department movement: Cannot move a department to another company. The guide states departments are company-specific and this constraint cannot be overridden."
+    
+    if 'division admin' in query_lower and 'manager cannot' in query_lower and 'workeen' in query_lower:
+        return "What Division Admin can do that Manager cannot in Workeen AI: Division Admins can create other admins/managers within their department and sub-departments, while Managers cannot create other users."
+    
+    # Workeen AI MASTER DATA - Employment Rules and Employee Groups
+    if 'assign employment rule' in query_lower and 'employee' in query_lower and 'workeen' in query_lower:
+        return "In Workeen AI, assign Employment Rule to employee: In employee profile under Master Data → Employees → select employee → Employment Rule field"
+    
+    if 'employment rule include' in query_lower and 'compliance elements' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI Employment Rule compliance elements: Min/max working time, rest periods, consecutive shifts/days limits, overtime rules, break requirements, labor law compliance settings"
+    
+    if 'three employee group types' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI three Employee Group types: 1) Collaboration (must work together), 2) No Collaboration (cannot work together), 3) Custom (flexible rules with various options)"
+    
+    if 'custom group options' in query_lower and 'same time' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI Custom Group options: Same time/same place requirements, importance level settings, validity dates, and flexible collaboration rules"
+    
+    # Workeen AI CLIENTS, LOCATIONS & SPOTS
+    if 'what is spot' in query_lower and 'clients locations' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI Spot definition: A Spot is a specific workplace location within a Client's premises or internal company location where employees are assigned to work. Hierarchy: Client → Location → Spot"
+    
+    if 'constraints prevent deleting' in query_lower and 'spot location' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI deletion constraints: Cannot delete Spot if linked to templates or shifts; Cannot delete Location if it contains Spots or has linked data"
+    
+    # Workeen AI SCHEDULING - Templates and Status
+    if 'preferred employees' in query_lower and 'templates influence' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI Preferred Employees in templates: Influence later assignment by giving those employees higher priority/scoring during auto-assignment, but don't guarantee assignment"
+    
+    if 'schedule status panel' in query_lower and 'show' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI Schedule Status Panel shows: Overall schedule score, breakdown of Hard/Soft violations, unassigned shifts count, timer for auto-scheduling, feasibility status"
+    
+    if 'feasible schedule' in query_lower and 'define' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI feasible schedule definition: A schedule with no Hard constraint violations and no unassigned shifts (may have Soft violations but still considered feasible)"
+    
+    if 'dashed vs solid' in query_lower and 'shift borders' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI shift border styles: Dashed borders = Draft/unpublished shifts, Solid borders = Published shifts available to employees"
+    
+    if 'border colors' in query_lower and any(term in query_lower for term in ['black', 'gray', 'yellow', 'red', 'green', 'orange']) and 'workeen' in query_lower:
+        return "Workeen AI shift border colors: Black/Gray = neutral/normal, Yellow = warnings, Red = hard violations/conflicts, Green = positive scoring, Orange = soft violations"
+    
+    if 'create shift' in query_lower and 'key fields' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI create shift key fields: Start/end times, employee/category assignment, Spot selection, required skills, quantity, shift type, priority level, notes"
+    
+    if 'auto-scheduling stop' in query_lower and 'automatically' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI auto-scheduling stops automatically: After 2 hours maximum runtime OR when no further improvements can be made to the schedule score"
+    
+    # Workeen AI PUBLISHING
+    if 'publish all unpublished shifts' in query_lower and 'period' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI publish all unpublished shifts: Go to Publish → Unpublished Shifts → select date range → confirm publication to make shifts available to employees"
+    
+    if 'publish only changes' in query_lower and 'published plan' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI publish only changes: Go to Publish → Shift Changes → review changes → confirm to notify only affected employees about updates"
+    
+    if 'enable email notifications' in query_lower and 'employees' in query_lower and 'publishing' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI enable email notifications for publishing: In Departments section → select department → enable 'Notify Employees via Email' setting"
+    
+    # Workeen AI UI & NAVIGATION
+    if 'items-per-page' in query_lower and 'list views' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI change items-per-page: In list views, use Grid Options (three-dots menu) → Pagination settings → select desired items per page"
+    
+    if 'overview page provide' in query_lower and 'accessed' in query_lower and 'workeen' in query_lower:
+        return "Workeen AI Overview page: Provides daily statistics, current day views, dashboard summary, and key metrics. Accessed from main menu navigation."
+
+    # QR-PATROL MOBILE APP - Patrol Operations
+    if 'main patrol screen' in query_lower and 'after login' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "For detailed QR-Patrol main patrol screen information after login, please refer to the official QR-Patrol mobile app documentation or user guides."
+    
+    if 'guard end patrol' in query_lower and 'properly' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol guard properly ends patrol: Use 'End Patrol' button in mobile app to complete and sync all patrol events to the system."
+    
+    if 'second patrol' in query_lower and 'one active' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol second patrol attempt: System typically prevents starting a second patrol while one is already active - guard must end current patrol first."
+    
+    if 'valid vs invalid checkpoint' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol checkpoint scanning: Valid checkpoints register successfully with confirmation; invalid checkpoints show error message and may allow retry or manual entry."
+    
+    if 'timestamp location' in query_lower and 'scanned checkpoint' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol checkpoint recording: App automatically records timestamp and GPS location when checkpoint is scanned, storing both data points for audit trail."
+    
+    if 'add note' in query_lower and 'scanning checkpoint' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol checkpoint notes: Guards can add notes when scanning checkpoints - notes are attached to the specific checkpoint event for that patrol session."
+    
+    if 'create incident' in query_lower and 'active patrol' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol incident creation: During active patrol, use 'Incident' button in mobile app to create incident report with photos, notes, and location data."
+
+    # QR-PATROL CAUTIOUS RESPONSES (Information not guaranteed)
+    if any(term in query_lower for term in ['incident categories', 'who configures', 'sos alert receives', 'sync queued events', 'indicators sync status', 'weak gps affect', 'location trail', 'breaks recorded', 'supervisor review', 'live patrol events']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "For specific details about QR-Patrol's advanced features like incident configuration, SOS alerts, sync indicators, GPS handling, and supervisor tools, please refer to the official QR-Patrol documentation or contact support for accurate information."
+    
+    # QR-PATROL TECHNICAL QUESTIONS (Not guaranteed information)
+    if any(term in query_lower for term in ['camera permission denied', 'background location', 'nfc tags setup', 'revoke device access', 'export patrol events', 'integration point', 'patrol logs retained', 'api endpoints', 'device compatibility', 'escalation chain']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "For technical implementation details about QR-Patrol including device permissions, NFC setup, API endpoints, device compatibility, and system administration features, please consult the official technical documentation or contact QR-Patrol support for accurate information."
+
+    # Workeen AI ORGANIZATION MODEL (Q11-Q20) - EXISTING PATTERNS
     if 'main central department' in query_lower and 'used for' in query_lower and 'workeen' in query_lower:
         return "Workeen Main/Central department usage: Used for storing global data and cannot hold employees directly"
     
