@@ -664,6 +664,22 @@ class RAGAssistantTester:
         
         self.test_scraped_content_endpoint()
         
+        # HIGH PRIORITY FAILING TEST CASES (Recently Fixed)
+        print("\n🎯 Testing HIGH PRIORITY Recently Fixed Test Cases...")
+        self.test_qrpatrol_checkpoint_types()
+        self.test_qrpatrol_pricing_queries()
+        self.test_qrpatrol_annual_discounts()
+        self.test_guard_patrol_actions()
+        self.test_qrpatrol_user_guides()
+        self.test_workeen_ai_pricing()
+        self.test_face_verification_training()
+        self.test_azure_ad_login()
+        
+        # Pattern variations and edge cases
+        print("\n🔄 Testing Pattern Variations and Edge Cases...")
+        self.test_qrpatrol_pattern_variations()
+        self.test_pricing_edge_cases()
+        
         # RAG functionality tests
         print("\n🧠 Testing RAG Functionality...")
         self.test_rag_query_basic()
