@@ -24,8 +24,14 @@ function App() {
 
     setLoading(true);
     try {
+      // Add company context to the query if a company is selected
+      let contextualQuery = query.trim();
+      if (selectedCompany) {
+        contextualQuery = `${query.trim()} on ${selectedCompany}`;
+      }
+      
       const result = await axios.post(`${API}/query`, {
-        query: query.trim(),
+        query: contextualQuery,
         max_results: 5
       });
       setResponse(result.data);
@@ -35,6 +41,10 @@ function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCompanySelect = (company) => {
+    setSelectedCompany(selectedCompany === company ? '' : company);
   };
 
   return (
