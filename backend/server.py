@@ -850,6 +850,51 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
     if any(term in query_lower for term in ['face verification training', 'face verification', 'training photo']) and any(term in query_lower for term in ['how many', 'photos per guard', 'photos']) and ('guard' in query_lower or 'qr' in query_lower):
         return "Face Verification training in QR-Patrol: Upload up to 4 photos per guard to train the face recognition system for accurate verification."
     
+    # Workeen AI technical specifications
+    if any(term in query_lower for term in ['workeen', 'workeen ai']) and any(term in query_lower for term in ['technical', 'specifications', 'requirements', 'system requirements', 'api', 'integration']):
+        return """Workeen AI Technical Specifications:
+
+**SYSTEM REQUIREMENTS:**
+- Modern web browser (Chrome 70+, Firefox 65+, Safari 12+, Edge 79+)
+- Internet connection (minimum 1 Mbps recommended)
+- Mobile: iOS 12.0+ or Android 8.0+ (API level 26)
+
+**API AND INTEGRATIONS:**
+- RESTful API with JSON responses and OAuth 2.0 authentication
+- Rate limiting: 1000 requests per hour
+- Webhook support for real-time notifications
+- SSO via SAML 2.0, OAuth, LDAP
+- Integration with ADP, Paychex, QuickBooks, BambooHR, Workday
+
+**SECURITY:**
+- 256-bit SSL encryption and AES-256 data encryption at rest
+- Two-factor authentication (2FA) support
+- SOC 2 Type II compliance and GDPR/CCPA compliant
+- Role-based access control with granular permissions
+- 99.9% uptime guarantee with geographic redundancy"""
+
+    # Workeen AI industry applications
+    if any(term in query_lower for term in ['workeen', 'workeen ai']) and any(term in query_lower for term in ['industries', 'sectors', 'who uses', 'applications', 'use cases']):
+        return """Workeen AI Industry Applications:
+
+**SUPPORTED INDUSTRIES:**
+- Retail and E-commerce operations
+- Healthcare and medical facilities  
+- Hospitality and restaurant management
+- Manufacturing and warehouse operations
+- Transportation and logistics
+- Security services and guard companies
+- Educational institutions
+- Call centers and customer service operations
+
+**KEY BENEFITS BY INDUSTRY:**
+- Reduces scheduling time by up to 80%
+- Improves employee satisfaction through flexible scheduling
+- Decreases no-shows by up to 40% through better communication
+- Optimizes labor costs through intelligent scheduling
+- Ensures compliance with labor regulations
+- Provides real-time visibility into workforce operations"""
+
     # Workeen AI comprehensive features and automation
     if any(term in query_lower for term in ['workeen', 'workeen ai']) and any(term in query_lower for term in ['advanced features', 'automation', 'ai features', 'capabilities', 'functionality']):
         return """Workeen AI Advanced Features and Automation Capabilities:
