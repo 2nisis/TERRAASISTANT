@@ -161,9 +161,9 @@ backend:
           
   - task: "Learning center comprehensive scraping"
     implemented: true
-    working: true
+    working: false
     file: "server.py"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: false
     status_history:
@@ -176,6 +176,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "VERIFIED: Comprehensive scraping completed successfully. System now has 454 scraped pages including learning centers. User guides query working correctly with learning.qrpatrol.com and PDF mentions."
+        - working: false
+          agent: "testing"
+          comment: "COMPREHENSIVE LEARNING CENTER TEST FAILED: Tested 14 specific questions from review request (10 QR-Patrol + 4 Workeen Learning Center questions). SUCCESS RATE: Only 28.6% (4/14 passed). CRITICAL GAPS IDENTIFIED: QR-Patrol subscription tiers returning Workeen pricing instead, Virtual Checkpoint definition incomplete, Workeen Spot definition missing, availability/preference types with colors not found, feasible schedule definition incomplete, deletion constraints missing. System has 684 scraped pages but specific Learning Center content appears incomplete. WORKING: Mobile app availability, iOS/Android apps, incident media types, Microsoft/Entra sign-in. FAILING: Subscription pricing accuracy, detailed definitions, step-by-step processes, color-coded preferences."
           
   - task: "Add Workeen PDF guide content"
     implemented: true
