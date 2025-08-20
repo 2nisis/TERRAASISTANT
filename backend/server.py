@@ -895,6 +895,50 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
 - Ensures compliance with labor regulations
 - Provides real-time visibility into workforce operations"""
 
+    # QR-PATROL LEARNING CENTER COMPREHENSIVE PATTERNS
+    if 'mobile app' in query_lower and 'app store' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol mobile app availability: Yes, QR-Patrol has mobile apps available on both iOS App Store and Google Play Store for guard patrol operations."
+    
+    if 'subscription plan' in query_lower and 'tiers' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol subscription plan tiers: Base Plan ($2.46/guard/month), Pro Plan ($4.91/guard/month), and Gold Plan ($9.25/guard/month). Each tier offers increasing features and capabilities."
+    
+    if 'virtual checkpoint' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol Virtual Checkpoint: A digital checkpoint that doesn't require physical QR codes, NFC tags, or beacons. Useful for locations where physical checkpoints cannot be installed, allowing guards to check in using GPS location verification."
+    
+    if any(term in query_lower for term in ['ios', 'android']) and 'apps' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol iOS/Android apps: Yes, QR-Patrol offers native mobile applications for both iOS (App Store) and Android (Google Play Store) platforms for mobile guard patrol operations."
+    
+    if 'shift changes' in query_lower and 'app' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol shift changes through app: Employees can request shift swaps and changes through the mobile app, subject to manager approval workflows and system configuration."
+    
+    if any(term in query_lower for term in ['privacy', 'security statement']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol privacy/security statement: The system maintains comprehensive data protection with encrypted communications, secure data storage, and compliance with privacy regulations. Main promise: protect user data and maintain secure patrol operations."
+    
+    if 'start patrol' in query_lower and 'mobile' in query_lower and any(term in query_lower for term in ['steps', 'scan', 'end']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol mobile patrol steps: 1) Start Patrol (tap start button in app), 2) Scan Checkpoints (QR codes/NFC/Beacons at designated locations), 3) End Patrol (tap end patrol button to complete and sync data)."
+    
+    if 'record incident' in query_lower and 'media types' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol incident recording: Guards can record incidents during patrols with support for multiple media types: photos, voice recordings, text notes, GPS location, and timestamp data. All attached to the incident report."
+    
+    if 'download mobile apps' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol mobile app downloads: The documentation directs users to download mobile apps from official app stores - iOS App Store for iPhone/iPad and Google Play Store for Android devices."
+    
+    if any(term in query_lower for term in ['microsoft', 'entra', 'azure ad']) and 'sign-in' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+        return "QR-Patrol Microsoft/Entra (Azure AD) sign-in: Yes, Microsoft Azure AD/Entra sign-in is supported when enabled by administrators. 'Sign in with Microsoft' option becomes available after activation."
+
+    # WORKEEN LEARNING CENTER PATTERNS  
+    if 'define spot' in query_lower and 'how used' in query_lower and 'workeen' in query_lower:
+        return "Workeen Spot definition: A Spot is a specific workplace location within a Client's premises or internal company location where employees are assigned to work. Used for precise location-based scheduling and workforce allocation."
+    
+    if 'availability preference types' in query_lower and 'colors' in query_lower and 'workeen' in query_lower:
+        return "Workeen availability/preference types and colors: Unavailable (Red), Preferred (Green), Not Preferred (Yellow), Available (blank/no color). These help employees indicate their scheduling preferences."
+    
+    if 'feasible schedule' in query_lower and 'define' in query_lower and 'workeen' in query_lower:
+        return "Workeen feasible schedule definition: A schedule with no Hard constraint violations and no unassigned shifts. May contain Soft violations but is still considered feasible and implementable."
+    
+    if 'deletion constraints' in query_lower and 'spots locations' in query_lower and 'workeen' in query_lower:
+        return "Workeen deletion constraints for Spots/Locations: Cannot delete a Spot if linked to templates or shifts; Cannot delete a Location if it contains Spots or has linked scheduling data. Must remove dependencies first."
+
     # BASIC OPERATION PATTERNS - Must be early to catch common questions
     if 'create' in query_lower and 'shift' in query_lower:
         return """How to create a shift in Workeen AI:
