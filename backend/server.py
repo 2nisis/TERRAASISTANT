@@ -895,6 +895,48 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
 - Ensures compliance with labor regulations
 - Provides real-time visibility into workforce operations"""
 
+    # Workeen AI BASIC OPERATIONS - Essential user questions
+    if any(term in query_lower for term in ['how do i create', 'how to create']) and 'shift' in query_lower and 'workeen' in query_lower:
+        return """How to create a shift in Workeen AI:
+        1. Go to Scheduling page
+        2. Select Department and Spot(s) 
+        3. Choose target week/dates
+        4. Click 'Create Shift' button
+        5. Fill key fields:
+           - Start/end times
+           - Employee/category assignment
+           - Spot selection  
+           - Required skills (if any)
+           - Quantity (number of employees needed)
+           - Shift type and priority level
+           - Notes (optional)
+        6. Save the shift
+        
+        After creation, you can assign employees manually or use auto-assignment."""
+    
+    if any(term in query_lower for term in ['how do i add', 'how to add']) and any(term in query_lower for term in ['new employee', 'employee']) and 'workeen' in query_lower:
+        return """How to add a new employee in Workeen AI:
+        1. Go to Employees page (from main menu)
+        2. Select a lowest-level department (employees can only be added to lowest-level departments, not Main/Central)
+        3. Click 'Add Employee' or '+' button
+        4. Fill required employee fields:
+           - Name and employee code
+           - Department assignment
+           - Category (job role)
+           - Contact information
+           - Employment Rule assignment
+           - Skills with levels (1-5) and validity dates
+           - Notes (optional)
+        5. Save the employee profile
+        
+        Note: Employees can only be created in lowest-level departments, not in Main/Central department."""
+    
+    if any(term in query_lower for term in ['create shift', 'shift creation']) and any(term in query_lower for term in ['steps', 'how']) and 'workeen' in query_lower:
+        return "Workeen AI shift creation steps: Go to Scheduling → Create Shift → set times, employee/category, Spot, required skills, quantity → Save. Key fields: start/end times, employee assignment, spot selection, required skills, shift quantity, notes."
+    
+    if any(term in query_lower for term in ['add employee', 'new employee', 'employee creation']) and any(term in query_lower for term in ['steps', 'how']) and 'workeen' in query_lower:
+        return "Workeen AI add employee steps: Go to Employees page → select lowest-level department → Add Employee → fill name, code, department, category, employment rule, skills → Save. Note: Only lowest-level departments can hold employees."
+
     # Workeen AI comprehensive PDF guide questions - GETTING STARTED (Q1-Q10) - ORDERED BY SPECIFICITY
     if 'remember me' in query_lower and 'sign-in page' in query_lower and 'workeen' in query_lower:
         return "Workeen Remember me option: Available on sign-in page, keeps you logged in for extended periods"
