@@ -785,7 +785,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "Thesi Ntousia, Bafra, Ioannina 45500, Greece; Phone: +30 26510-94333; Email: info@workeen.ai"
     
     # QR Patrol Web App Login (simplified pattern)
-    if any(term in query_lower for term in ['log in', 'login']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol']) and any(term in query_lower for term in ['web app', 'web']):
+    if any(term in query_lower for term in ['log in', 'login']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']) and any(term in query_lower for term in ['web app', 'web']):
         return "You can log in to the QR-Patrol web app at https://followmystaff.com/"
     
     # All other previous patterns preserved...
