@@ -357,10 +357,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Add Workeen PDF guide content"
-    - "Face verification training photos response"
-    - "Azure AD login support response"
-  stuck_tasks: []
+    - "QR-Patrol Learning Center 14 specific questions"
+    - "Learning center comprehensive scraping"
+  stuck_tasks: 
+    - "QR-Patrol Learning Center 14 specific questions"
+    - "Learning center comprehensive scraping"
   test_all: false
   test_priority: "high_first"
 
