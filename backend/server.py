@@ -1231,6 +1231,31 @@ async def inject_workeen_guide_data():
     logging.info(f"Injected {len(injected_guides)} comprehensive Workeen guide sections into database")
     return injected_guides
 
+@api_router.post("/inject-workeen-guide")
+async def inject_workeen_guide_endpoint():
+    """Inject comprehensive Workeen guide data into the system (additive approach)"""
+    try:
+        # Load existing scraped data
+        global scraped_data
+        content = await db.scraped_content.find().to_list(1000)
+        scraped_data = [ScrapedContent(**item) for item in content]
+        
+        # Inject new Workeen guide data
+        guide_sections = await inject_workeen_guide_data()
+        scraped_data.extend(guide_sections)
+        
+        # Rebuild vector index with new data
+        build_vector_index()
+        
+        return {
+            "message": f"Successfully injected {len(guide_sections)} comprehensive Workeen guide sections",
+            "guide_sections": [{"url": guide.url, "title": guide.title} for guide in guide_sections],
+            "total_content_now": len(scraped_data)
+        }
+    except Exception as e:
+        logging.error(f"Error injecting Workeen guide: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to inject Workeen guide: {str(e)}")
+
 @api_router.post("/scrape")
 async def scrape_companies():
     """Scrape content from all company websites comprehensively"""
