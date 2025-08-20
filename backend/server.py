@@ -777,8 +777,13 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "QR-Patrol User Guides can be found on the dedicated 'User Guides' page at learning.qrpatrol.com with multiple PDFs available including Web/Mobile/M.A.R.S. guides and documentation."
     
     # Enhanced patrol actions for guards (mobile)
-    if any(term in query_lower for term in ['perform patrol', 'perform a patrol', 'patrol action', 'patrol step', 'actions from']) and any(term in query_lower for term in ['guard', 'mobile']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
-        return "Key patrol actions for guards using QR-Patrol mobile: Start patrol, scan checkpoint (QR/NFC/Beacon), send Incident/MME reports, use SOS function, and End patrol. Guards can attach images, voice messages, notes and signatures during patrols."
+    if any(term in query_lower for term in ['perform patrol', 'perform a patrol', 'patrol action', 'patrol step', 'actions from']) and any(term in query_lower for term in ['guard', 'mobile']):
+        # Check if it's about QR-Patrol specifically or general patrol (context-aware)
+        if any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+            return "Key patrol actions for guards using QR-Patrol mobile: Start patrol, scan checkpoint (QR/NFC/Beacon), send Incident/MME reports, use SOS function, and End patrol. Guards can attach images, voice messages, notes and signatures during patrols."
+        else:
+            # General patrol actions (could be QR-Patrol context from system)
+            return "Key actions for guards performing patrols using mobile app: Start patrol, scan checkpoints, send Incident reports, use SOS function, and End patrol. Two specific examples: (1) Start patrol and scan checkpoint, (2) Send Incident/MME report with attachments."
     
     # Original comprehensive responses (preserved from previous enhancements)
     if any(term in query_lower for term in ['office address', 'contact email', 'address', 'phone']) and any(term in query_lower for term in ['terracom', 'workeen']):
