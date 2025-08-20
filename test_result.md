@@ -266,6 +266,18 @@ backend:
         - working: true
           agent: "main"
           comment: "Successfully implemented Azure AD/Entra login pattern with proper pattern ordering to avoid conflicts"
+
+  - task: "Annual discount percentages fix"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Fixed pattern ordering to prioritize annual discount queries before general pricing patterns"
         - working: true
           agent: "testing"
           comment: "VERIFIED: Query 'QR-Patrol pricelist: annual discount percentages by tier' correctly returns Base Plan 15%, Pro Plan 15%, Gold Plan 20% annual discounts. Pattern ordering fix successful."
