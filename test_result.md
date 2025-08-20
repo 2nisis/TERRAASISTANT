@@ -279,11 +279,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Enhanced QRPatrol checkpoint types response"
-    - "Enhanced QRPatrol pricing accuracy"  
-    - "Enhanced Workeen AI pricing accuracy"
-    - "Enhanced patrol actions response"
-    - "Annual discount percentages fix"
+    - "Face verification training photos response"
+    - "Azure AD login support response"
+    - "QR-Patrol pattern variations support"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
