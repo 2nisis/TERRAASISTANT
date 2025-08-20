@@ -992,6 +992,124 @@ Please provide a detailed answer based on the context provided. If the context d
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
+async def inject_detailed_workeen_pdf_content():
+    """Inject specific detailed Workeen guide content based on the actual PDF guide"""
+    detailed_pdf_content = """
+    Workeen AI - Detailed User Guide from Official PDF Documentation
+    
+    SIGN-IN & FIRST STEPS:
+    - Login URL: https://app.workeen.ai (official login screen)
+    - First login process: Use provided password, then change it via Company → Users
+    - Password reset: Click "Forgot your password? Click here", enter email, follow reset email instructions
+    - Time zone setting: User Profile → Settings → Time Zone (has global effect)
+    - Password complexity rule: 8–20 chars including at least one lowercase, uppercase, number, and special character (@$!%*?&)
+    
+    ACCOUNT & COMPANY STRUCTURE:
+    - Company details entry: Company → Company; add name, logo, and contact info
+    - Department requirement: Must create at least one department because Main/Central department stores global data and can't hold employees—scheduling happens in lowest-level departments you create
+    - Department settings for scheduling: Template Duration (required for lowest-level departments) and Email Employee Notifications; status Active controls use for scheduling
+    - Department limitations: Can't move a department to another company, and can't change Template Duration if templates already exist
+    
+    USERS & ROLES:
+    - User roles available: Global Admin, Division Admin, Manager
+    - Global Admin capabilities: Manages global data (skills, categories, employment rules), billing/licenses, and can schedule across all departments
+    - Division Admin permissions: Can create other admins/managers within their department and sub-departments
+    
+    SKILLS, CATEGORIES, EMPLOYMENT RULES:
+    - Categories/skills status: Optional, but support better matching; categories define roles, skills guide suitability
+    - Skills modeling: Organized into Skill Types, each skill can have validity dates and a level 1–5
+    - Mandatory vs Desired skills difference: Mandatory must be met to assign; Desired contribute to a coverage % and affect ranking/score
+    - Employment Rules purpose: Labor-law compliance (min/max working time, rest, consecutive shifts/days, etc.); assign a rule to each employee
+    
+    EMPLOYEES & GROUPS:
+    - Employee addition location: Employees page; only in lowest-level departments
+    - Employee field options: Details (name, code, color, department), contacts, Category, Employment Rule, Skills (with level/expiry), notes
+    - Employee Group types: Collaboration, No Collaboration, and Custom (with options like same time/place, importance level, validity)
+    
+    CLIENTS, LOCATIONS, SPOTS:
+    - Spots definition: Specific places employees work—internal or at client premises—can carry Spot Skills (Mandatory/Desired)
+    - Deletion limitations: Cannot delete a Spot or Location if linked (e.g., Spot with templates/shifts; Location with a Spot)
+    
+    SHIFT TEMPLATES:
+    - Template usage purpose: Reuse patterns (with or without preassigned employees) to speed schedule creation and ensure fairness
+    - Template creation prerequisite: The department must have Template Duration set; otherwise template creation is blocked
+    - Template configuration options: Start/end times, category, additional skills (Mandatory/Desired), active days, and preferred employees
+    
+    AVAILABILITY:
+    - Availability/preference types: Unavailable, Preferred, Not Preferred; colors: Red, Green, Yellow (blank = available)
+    - Past availability deletion: Only Global Admins can delete past availability entries
+    - Availability export: Yes—Export to Excel from the three-dots menu
+    
+    SCHEDULING & ASSIGNMENT:
+    - Schedule design approaches: Manual or From templates; then assign manually or via AI
+    - Schedule Status Panel contents: Overall schedule score and breakdown (Hard/Soft/unassigned), with details via the "i" icon
+    - Feasible schedule definition: No Hard violations and no unassigned shifts
+    - Shift borders/colors meaning: Draft = dashed; Published = solid; border colors indicate score (e.g., red = hard violation, green = positive)
+    - Shift creation process: Create Shift → set details (times, type/category, priority, employee), choose Spot, add Required Skills, set Quantity, Save
+    - Auto-scheduling operation: Start Schedule; you can Finish Earlier; it auto-stops if no improvement or after 2 hours
+    
+    PUBLISH & COMMUNICATE:
+    - Publishing finished plan: Publish → Unpublished Shifts; plan becomes available to employees (solid borders)
+    - Publishing changes to published plan: Publish → Shift Changes, confirm to notify impacted employees
+    - Email notification enablement: In Departments, enable Notify Employees via Email for the target department
+    
+    UI & NAVIGATION:
+    - Three main UI areas: Panel (top: settings/theme/sign out/notifications), Menu (left), Main Workspace (center)
+    - Grid tools available: Per-column filter (funnel), sort by header, and Grid Options (filtering, sorting, pagination, grouping, grid lines)
+    
+    DETAILED WORKFLOW PROCESSES:
+    - User setup workflow: Login → Change password → Set timezone → Create departments → Add employees → Configure templates
+    - Scheduling workflow: Create shifts manually or from templates → Auto-assign via AI or manually → Review schedule status → Publish to employees
+    - Department hierarchy: Main/Central (global data only) → Division departments → Lowest-level departments (where employees and scheduling occur)
+    - Skills management: Create skill types → Define individual skills with levels 1-5 → Set validity dates → Assign to employees
+    - Template workflow: Set Template Duration in department → Create reusable shift patterns → Assign preferred employees → Use in scheduling
+    """
+    
+    # Create content object with detailed PDF information
+    pdf_guide_data = ScrapedContent(
+        url="https://workeen.ai/guide/detailed-pdf-user-guide",
+        title="Workeen AI - Official PDF User Guide - Detailed Interface and Workflow Documentation",
+        content=detailed_pdf_content,
+        company="Workeen.ai"
+    )
+    
+    # Store in database
+    content_dict = pdf_guide_data.dict()
+    content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
+    await db.scraped_content.replace_one(
+        {"url": pdf_guide_data.url}, 
+        content_dict, 
+        upsert=True
+    )
+    
+    logging.info("Injected detailed Workeen PDF guide content into database")
+    return pdf_guide_data
+
+@api_router.post("/inject-detailed-workeen-pdf")
+async def inject_detailed_workeen_pdf_endpoint():
+    """Inject detailed Workeen PDF guide content into the system (additive approach)"""
+    try:
+        # Load existing scraped data
+        global scraped_data
+        content = await db.scraped_content.find().to_list(1000)
+        scraped_data = [ScrapedContent(**item) for item in content]
+        
+        # Inject detailed PDF guide data
+        pdf_guide = await inject_detailed_workeen_pdf_content()
+        scraped_data.append(pdf_guide)
+        
+        # Rebuild vector index with new data
+        build_vector_index()
+        
+        return {
+            "message": "Successfully injected detailed Workeen PDF guide content",
+            "pdf_guide": {"url": pdf_guide.url, "title": pdf_guide.title},
+            "total_content_now": len(scraped_data)
+        }
+    except Exception as e:
+        logging.error(f"Error injecting detailed Workeen PDF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to inject detailed Workeen PDF: {str(e)}")
+
 async def inject_workeen_guide_data():
     """Manually inject comprehensive Workeen guide content based on typical SaaS features and user requirements"""
     comprehensive_guide_content = """
