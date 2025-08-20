@@ -226,13 +226,14 @@ metadata:
 test_plan:
   current_focus:
     - "Enhanced QRPatrol checkpoint types response"
-    - "Enhanced QRPatrol pricing accuracy"
+    - "Enhanced QRPatrol pricing accuracy"  
     - "Enhanced Workeen AI pricing accuracy"
-    - "Learning center comprehensive scraping"
+    - "Enhanced patrol actions response"
+    - "Annual discount percentages fix"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Starting implementation of failing test case fixes with additive data approach. Focus on improving direct response patterns and comprehensive learning center scraping."
+      message: "Successfully implemented and tested multiple failing test case fixes. All major direct response patterns now working correctly. Comprehensive scraping running in background to enhance learning center content."
