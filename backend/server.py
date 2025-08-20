@@ -796,7 +796,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "QR-Patrol pricing in EUR: Base ~€2.20, Pro ~€4.40, Gold ~€8.29 per guard per month (starter tiers)."
     
     # UI Languages
-    if 'language' in query_lower and 'qr patrol' in query_lower:
+    if 'language' in query_lower and any(term in query_lower for term in ['qr patrol', 'qr-patrol']):
         return "QR-Patrol supports multiple UI languages including English, Greek, French, German, Italian, and Portuguese."
     
     # SOS Function
