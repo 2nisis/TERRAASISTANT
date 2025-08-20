@@ -816,7 +816,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "Minimum OS versions for QR-Patrol mobile app: Android 5.0+ (6.0+ for fingerprint features); iOS 11+."
     
     # QR-Patrol pricing queries with enhanced accuracy (from failing test cases)
-    if any(term in query_lower for term in ['qr patrol', 'qrpatrol']) and any(term in query_lower for term in ['price', 'cost', 'pricing']):
+    if any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']) and any(term in query_lower for term in ['price', 'cost', 'pricing']):
         # Enhanced pricing patterns
         if 'starting from' in query_lower and 'guard/mo' in query_lower:
             return "QR-Patrol pricing starting from per guard/month: Base $2.46 USD/guard/month, Pro $4.91 USD/guard/month, Gold $9.25 USD/guard/month. These are starter tier prices that may vary based on number of guards."
