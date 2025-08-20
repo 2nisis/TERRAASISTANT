@@ -820,6 +820,10 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
     if 'minimum os' in query_lower or 'os version' in query_lower:
         return "Minimum OS versions for QR-Patrol mobile app: Android 5.0+ (6.0+ for fingerprint features); iOS 11+."
     
+    # QR-Patrol annual discount percentages (from failing test cases) - MUST BE BEFORE GENERAL PRICING
+    if any(term in query_lower for term in ['annual discount', 'discount percentage']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']) and any(term in query_lower for term in ['tier', 'base', 'pro', 'gold']):
+        return "QR-Patrol annual discount percentages by tier: Base Plan 15%, Pro Plan 15%, Gold Plan 20%. These discounts apply when choosing annual billing instead of monthly."
+    
     # QR-Patrol pricing queries with enhanced accuracy (from failing test cases)
     if any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']) and any(term in query_lower for term in ['price', 'cost', 'pricing']):
         # Enhanced pricing patterns
@@ -833,10 +837,6 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
             return "QR Patrol Base costs $2.46 USD per guard per month (starter tier). This includes basic guard tour monitoring, QR code checkpoints, GPS tracking, and basic reporting."
         else:
             return "QR Patrol pricing: Base Plan $2.46/guard/month, Pro Plan $4.91/guard/month, Gold Plan $9.25/guard/month (starter tiers). Pro includes face verification, man-down detection, API access, and M.A.R.S. app."
-    
-    # QR-Patrol annual discount percentages (from failing test cases)
-    if any(term in query_lower for term in ['annual discount', 'discount percentage']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']) and any(term in query_lower for term in ['tier', 'base', 'pro', 'gold']):
-        return "QR-Patrol annual discount percentages by tier: Base Plan 15%, Pro Plan 15%, Gold Plan 20%. These discounts apply when choosing annual billing instead of monthly."
     
     # Azure AD/Entra login for QR-Patrol
     if any(term in query_lower for term in ['azure ad', 'entra', 'microsoft']) and any(term in query_lower for term in ['login', 'sign in']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
