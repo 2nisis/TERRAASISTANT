@@ -910,6 +910,7 @@ Please provide a detailed answer based on the context provided. If the context d
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
+@api_router.post("/scrape")
 async def scrape_companies():
     """Scrape content from all company websites comprehensively"""
     global scraped_data
