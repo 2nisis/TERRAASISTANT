@@ -60,13 +60,40 @@ function App() {
             AI assistant for Terracom SA
           </p>
           <div className="flex items-center justify-center gap-4 mt-4">
-            <Badge variant="outline" className="flex items-center gap-1">
+            <Badge 
+              variant={selectedCompany === 'Terracom' ? "default" : "outline"} 
+              className={`flex items-center gap-1 cursor-pointer transition-colors ${
+                selectedCompany === 'Terracom' ? 'bg-blue-600 text-white' : 'hover:bg-slate-100'
+              }`}
+              onClick={() => handleCompanySelect('Terracom')}
+            >
               <Building2 className="h-3 w-3" />
               Terracom SA
             </Badge>
-            <Badge variant="outline">Workeen.ai</Badge>
-            <Badge variant="outline">QRPatrol</Badge>
+            <Badge 
+              variant={selectedCompany === 'Workeen' ? "default" : "outline"}
+              className={`cursor-pointer transition-colors ${
+                selectedCompany === 'Workeen' ? 'bg-blue-600 text-white' : 'hover:bg-slate-100'
+              }`}
+              onClick={() => handleCompanySelect('Workeen')}
+            >
+              Workeen.ai
+            </Badge>
+            <Badge 
+              variant={selectedCompany === 'QRPatrol' ? "default" : "outline"}
+              className={`cursor-pointer transition-colors ${
+                selectedCompany === 'QRPatrol' ? 'bg-blue-600 text-white' : 'hover:bg-slate-100'
+              }`}
+              onClick={() => handleCompanySelect('QRPatrol')}
+            >
+              QRPatrol
+            </Badge>
           </div>
+          {selectedCompany && (
+            <div className="text-sm text-slate-500 mt-2">
+              Context selected: {selectedCompany} - Your queries will include "{selectedCompany}" context
+            </div>
+          )}
         </div>
 
         {/* Main Interface */}
