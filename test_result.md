@@ -360,10 +360,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "QR-Patrol Learning Center 14 specific questions"
     - "Learning center comprehensive scraping"
   stuck_tasks: 
-    - "QR-Patrol Learning Center 14 specific questions"
     - "Learning center comprehensive scraping"
   test_all: false
   test_priority: "high_first"
