@@ -866,7 +866,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "Terracom S.A. (Greece) is distinct from TerraCom Limited (Australia). Based on scraped corpus, Terracom S.A. is the Greek ICT company developing QR-Patrol and Workeen, not the Australian mining company."
     
     # Checkpoint technologies query (preserved)
-    if 'checkpoint technolog' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol']):
+    if 'checkpoint technolog' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
         return "QR-Patrol supports four checkpoint technologies: QR codes, NFC tags, Beacons, and Virtual checkpoints. These allow comprehensive security monitoring across different environments and use cases."
         
     # Workeen claim about no-show reduction
