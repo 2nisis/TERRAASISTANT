@@ -789,6 +789,10 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
     if any(term in query_lower for term in ['office address', 'contact email', 'address', 'phone']) and any(term in query_lower for term in ['terracom', 'workeen']):
         return "Thesi Ntousia, Bafra, Ioannina 45500, Greece; Phone: +30 26510-94333; Email: info@workeen.ai"
     
+    # Azure AD/Entra login for QR-Patrol (MUST BE BEFORE GENERAL LOGIN)
+    if any(term in query_lower for term in ['azure ad', 'entra', 'microsoft', 'azure']) and any(term in query_lower for term in ['login', 'sign in', 'login option']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol', 'web app']):
+        return "Azure AD/Entra login option for QR-Patrol web app: Supported when enabled by administrators. 'Sign in with Microsoft' becomes available after activation via support team."
+        
     # QR Patrol Web App Login (simplified pattern)
     if any(term in query_lower for term in ['log in', 'login']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']) and any(term in query_lower for term in ['web app', 'web']):
         return "You can log in to the QR-Patrol web app at https://followmystaff.com/"
