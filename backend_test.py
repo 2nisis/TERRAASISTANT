@@ -641,6 +641,568 @@ class RAGAssistantTester:
         except Exception as e:
             return self.log_test("Pricing Edge Cases", False, f"- Error: {str(e)}")
 
+    # WORKEEN AI PDF CONTENT INTEGRATION TESTS (21 specific questions)
+    def test_workeen_signin_location(self) -> bool:
+        """Test Q1: Where do I sign in to Workeen?"""
+        try:
+            query = "Where do I sign in to Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Sign-in Location: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '')
+                
+                # Expected: Should return https://app.workeen.ai
+                has_correct_url = 'https://app.workeen.ai' in answer
+                
+                details = f"- Contains correct URL: {has_correct_url}"
+                return self.log_test("Workeen Sign-in Location", has_correct_url, details)
+            else:
+                return self.log_test("Workeen Sign-in Location", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Sign-in Location", False, f"- Error: {str(e)}")
+
+    def test_workeen_first_login(self) -> bool:
+        """Test Q2: What do I do on first login to Workeen?"""
+        try:
+            query = "What do I do on first login to Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen First Login: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention provided password + change via Company → Users
+                has_provided_password = 'provided password' in answer
+                has_company_users = 'company' in answer and 'users' in answer
+                
+                overall_success = has_provided_password and has_company_users
+                details = f"- Provided password: {has_provided_password}, Company→Users: {has_company_users}"
+                return self.log_test("Workeen First Login", overall_success, details)
+            else:
+                return self.log_test("Workeen First Login", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen First Login", False, f"- Error: {str(e)}")
+
+    def test_workeen_password_reset(self) -> bool:
+        """Test Q3: How do I reset a forgotten password in Workeen?"""
+        try:
+            query = "How do I reset a forgotten password in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Password Reset: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '')
+                
+                # Expected: Should mention "Forgot your password? Click here"
+                has_forgot_password_link = 'forgot your password' in answer.lower() and 'click here' in answer.lower()
+                
+                details = f"- Contains forgot password link: {has_forgot_password_link}"
+                return self.log_test("Workeen Password Reset", has_forgot_password_link, details)
+            else:
+                return self.log_test("Workeen Password Reset", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Password Reset", False, f"- Error: {str(e)}")
+
+    def test_workeen_timezone_setting(self) -> bool:
+        """Test Q4: How do I set the time zone in Workeen?"""
+        try:
+            query = "How do I set the time zone in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Timezone Setting: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention User Profile → Settings → Time Zone
+                has_user_profile = 'user profile' in answer
+                has_settings = 'settings' in answer
+                has_time_zone = 'time zone' in answer
+                
+                overall_success = has_user_profile and has_settings and has_time_zone
+                details = f"- User Profile: {has_user_profile}, Settings: {has_settings}, Time Zone: {has_time_zone}"
+                return self.log_test("Workeen Timezone Setting", overall_success, details)
+            else:
+                return self.log_test("Workeen Timezone Setting", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Timezone Setting", False, f"- Error: {str(e)}")
+
+    def test_workeen_company_details(self) -> bool:
+        """Test Q5: Where do I enter company details in Workeen?"""
+        try:
+            query = "Where do I enter company details in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Company Details: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention Company → Company
+                has_company_menu = 'company' in answer and ('→' in answer or 'menu' in answer)
+                
+                details = f"- Contains Company menu reference: {has_company_menu}"
+                return self.log_test("Workeen Company Details", has_company_menu, details)
+            else:
+                return self.log_test("Workeen Company Details", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Company Details", False, f"- Error: {str(e)}")
+
+    def test_workeen_department_requirement(self) -> bool:
+        """Test Q6: Why must I create at least one department in Workeen?"""
+        try:
+            query = "Why must I create at least one department in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Department Requirement: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention Main/Central department limitations
+                has_main_central = 'main' in answer or 'central' in answer
+                has_limitations = 'can\'t hold employees' in answer or 'scheduling happens' in answer or 'lowest-level' in answer
+                
+                overall_success = has_main_central and has_limitations
+                details = f"- Main/Central: {has_main_central}, Limitations: {has_limitations}"
+                return self.log_test("Workeen Department Requirement", overall_success, details)
+            else:
+                return self.log_test("Workeen Department Requirement", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Department Requirement", False, f"- Error: {str(e)}")
+
+    def test_workeen_department_settings(self) -> bool:
+        """Test Q7: What department settings matter for scheduling in Workeen?"""
+        try:
+            query = "What department settings matter for scheduling in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Department Settings: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention Template Duration
+                has_template_duration = 'template duration' in answer
+                
+                details = f"- Contains Template Duration: {has_template_duration}"
+                return self.log_test("Workeen Department Settings", has_template_duration, details)
+            else:
+                return self.log_test("Workeen Department Settings", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Department Settings", False, f"- Error: {str(e)}")
+
+    def test_workeen_department_move(self) -> bool:
+        """Test Q8: Can I move a department in Workeen?"""
+        try:
+            query = "Can I move a department in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Department Move: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention restrictions
+                has_restrictions = 'can\'t move' in answer or 'cannot move' in answer or 'restrictions' in answer
+                
+                details = f"- Contains restrictions: {has_restrictions}"
+                return self.log_test("Workeen Department Move", has_restrictions, details)
+            else:
+                return self.log_test("Workeen Department Move", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Department Move", False, f"- Error: {str(e)}")
+
+    def test_workeen_user_roles(self) -> bool:
+        """Test Q9: What user roles exist in Workeen?"""
+        try:
+            query = "What user roles exist in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen User Roles: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should return Global Admin, Division Admin, Manager
+                has_global_admin = 'global admin' in answer
+                has_division_admin = 'division admin' in answer
+                has_manager = 'manager' in answer
+                
+                overall_success = has_global_admin and has_division_admin and has_manager
+                details = f"- Global Admin: {has_global_admin}, Division Admin: {has_division_admin}, Manager: {has_manager}"
+                return self.log_test("Workeen User Roles", overall_success, details)
+            else:
+                return self.log_test("Workeen User Roles", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen User Roles", False, f"- Error: {str(e)}")
+
+    def test_workeen_global_admin_capabilities(self) -> bool:
+        """Test Q10: What can a Global Admin do in Workeen?"""
+        try:
+            query = "What can a Global Admin do in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Global Admin Capabilities: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention global data management, billing
+                has_global_data = 'global data' in answer
+                has_billing = 'billing' in answer
+                
+                overall_success = has_global_data and has_billing
+                details = f"- Global data: {has_global_data}, Billing: {has_billing}"
+                return self.log_test("Workeen Global Admin Capabilities", overall_success, details)
+            else:
+                return self.log_test("Workeen Global Admin Capabilities", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Global Admin Capabilities", False, f"- Error: {str(e)}")
+
+    def test_workeen_division_admin_permissions(self) -> bool:
+        """Test Q11: Can Division Admins create other admins in Workeen?"""
+        try:
+            query = "Can Division Admins create other admins in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Division Admin Permissions: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention within department permissions
+                has_department_permissions = 'within' in answer and 'department' in answer
+                has_create_admins = 'create' in answer and ('admin' in answer or 'manager' in answer)
+                
+                overall_success = has_department_permissions or has_create_admins
+                details = f"- Department permissions: {has_department_permissions}, Create admins: {has_create_admins}"
+                return self.log_test("Workeen Division Admin Permissions", overall_success, details)
+            else:
+                return self.log_test("Workeen Division Admin Permissions", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Division Admin Permissions", False, f"- Error: {str(e)}")
+
+    def test_workeen_password_complexity(self) -> bool:
+        """Test Q12: What's the password complexity rule in Workeen?"""
+        try:
+            query = "What's the password complexity rule in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Password Complexity: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention 8-20 chars with requirements
+                has_8_20_chars = '8' in answer and '20' in answer and 'char' in answer
+                has_requirements = 'lowercase' in answer and 'uppercase' in answer and 'number' in answer
+                
+                overall_success = has_8_20_chars and has_requirements
+                details = f"- 8-20 chars: {has_8_20_chars}, Requirements: {has_requirements}"
+                return self.log_test("Workeen Password Complexity", overall_success, details)
+            else:
+                return self.log_test("Workeen Password Complexity", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Password Complexity", False, f"- Error: {str(e)}")
+
+    def test_workeen_skills_mandatory(self) -> bool:
+        """Test Q13: Are categories/skills mandatory in Workeen?"""
+        try:
+            query = "Are categories/skills mandatory in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Skills Mandatory: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention optional but helpful
+                has_optional = 'optional' in answer
+                has_helpful = 'helpful' in answer or 'better' in answer or 'support' in answer
+                
+                overall_success = has_optional and has_helpful
+                details = f"- Optional: {has_optional}, Helpful: {has_helpful}"
+                return self.log_test("Workeen Skills Mandatory", overall_success, details)
+            else:
+                return self.log_test("Workeen Skills Mandatory", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Skills Mandatory", False, f"- Error: {str(e)}")
+
+    def test_workeen_skills_modeling(self) -> bool:
+        """Test Q14: How are skills modeled in Workeen?"""
+        try:
+            query = "How are skills modeled in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Skills Modeling: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention Skill Types, levels 1-5
+                has_skill_types = 'skill types' in answer
+                has_levels = 'level' in answer and ('1' in answer and '5' in answer)
+                
+                overall_success = has_skill_types and has_levels
+                details = f"- Skill Types: {has_skill_types}, Levels 1-5: {has_levels}"
+                return self.log_test("Workeen Skills Modeling", overall_success, details)
+            else:
+                return self.log_test("Workeen Skills Modeling", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Skills Modeling", False, f"- Error: {str(e)}")
+
+    def test_workeen_mandatory_vs_desired_skills(self) -> bool:
+        """Test Q15: What's the difference between Mandatory vs Desired skills in Workeen?"""
+        try:
+            query = "What's the difference between Mandatory vs Desired skills in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Mandatory vs Desired Skills: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should explain assignment rules
+                has_mandatory_rules = 'mandatory' in answer and ('must' in answer or 'assign' in answer)
+                has_desired_rules = 'desired' in answer and ('coverage' in answer or 'ranking' in answer or 'score' in answer)
+                
+                overall_success = has_mandatory_rules and has_desired_rules
+                details = f"- Mandatory rules: {has_mandatory_rules}, Desired rules: {has_desired_rules}"
+                return self.log_test("Workeen Mandatory vs Desired Skills", overall_success, details)
+            else:
+                return self.log_test("Workeen Mandatory vs Desired Skills", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Mandatory vs Desired Skills", False, f"- Error: {str(e)}")
+
+    def test_workeen_employment_rules(self) -> bool:
+        """Test Q16: What are Employment Rules for in Workeen?"""
+        try:
+            query = "What are Employment Rules for in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Employment Rules: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention labor-law compliance
+                has_labor_law = 'labor' in answer and 'law' in answer
+                has_compliance = 'compliance' in answer
+                
+                overall_success = has_labor_law or has_compliance
+                details = f"- Labor law: {has_labor_law}, Compliance: {has_compliance}"
+                return self.log_test("Workeen Employment Rules", overall_success, details)
+            else:
+                return self.log_test("Workeen Employment Rules", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Employment Rules", False, f"- Error: {str(e)}")
+
+    def test_workeen_add_employees_location(self) -> bool:
+        """Test Q17: Where can I add employees in Workeen?"""
+        try:
+            query = "Where can I add employees in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Add Employees Location: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention Employees page, lowest-level departments
+                has_employees_page = 'employees page' in answer
+                has_lowest_level = 'lowest-level' in answer or 'lowest level' in answer
+                
+                overall_success = has_employees_page and has_lowest_level
+                details = f"- Employees page: {has_employees_page}, Lowest-level: {has_lowest_level}"
+                return self.log_test("Workeen Add Employees Location", overall_success, details)
+            else:
+                return self.log_test("Workeen Add Employees Location", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Add Employees Location", False, f"- Error: {str(e)}")
+
+    def test_workeen_employee_fields(self) -> bool:
+        """Test Q18: What fields can I set for an employee in Workeen?"""
+        try:
+            query = "What fields can I set for an employee in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Employee Fields: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention details, contacts, category
+                has_details = 'details' in answer
+                has_contacts = 'contacts' in answer
+                has_category = 'category' in answer
+                
+                overall_success = has_details and has_contacts and has_category
+                details = f"- Details: {has_details}, Contacts: {has_contacts}, Category: {has_category}"
+                return self.log_test("Workeen Employee Fields", overall_success, details)
+            else:
+                return self.log_test("Workeen Employee Fields", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Employee Fields", False, f"- Error: {str(e)}")
+
+    def test_workeen_employee_group_types(self) -> bool:
+        """Test Q19: What types of Employee Groups exist in Workeen?"""
+        try:
+            query = "What types of Employee Groups exist in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Employee Group Types: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention Collaboration types
+                has_collaboration = 'collaboration' in answer
+                has_no_collaboration = 'no collaboration' in answer
+                has_custom = 'custom' in answer
+                
+                overall_success = has_collaboration and (has_no_collaboration or has_custom)
+                details = f"- Collaboration: {has_collaboration}, No Collaboration: {has_no_collaboration}, Custom: {has_custom}"
+                return self.log_test("Workeen Employee Group Types", overall_success, details)
+            else:
+                return self.log_test("Workeen Employee Group Types", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Employee Group Types", False, f"- Error: {str(e)}")
+
+    def test_workeen_spots_definition(self) -> bool:
+        """Test Q20: What are Spots in Workeen?"""
+        try:
+            query = "What are Spots in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Spots Definition: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention specific places, Spot Skills
+                has_specific_places = 'specific places' in answer
+                has_spot_skills = 'spot skills' in answer
+                
+                overall_success = has_specific_places and has_spot_skills
+                details = f"- Specific places: {has_specific_places}, Spot Skills: {has_spot_skills}"
+                return self.log_test("Workeen Spots Definition", overall_success, details)
+            else:
+                return self.log_test("Workeen Spots Definition", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Spots Definition", False, f"- Error: {str(e)}")
+
+    def test_workeen_delete_spot_location(self) -> bool:
+        """Test Q21: Can I delete a Spot or Location in Workeen?"""
+        try:
+            query = "Can I delete a Spot or Location in Workeen?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"📋 Testing Workeen Delete Spot/Location: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention linking restrictions
+                has_restrictions = 'cannot delete' in answer or 'can\'t delete' in answer or 'restrictions' in answer
+                has_linking = 'linked' in answer or 'linking' in answer
+                
+                overall_success = has_restrictions and has_linking
+                details = f"- Restrictions: {has_restrictions}, Linking: {has_linking}"
+                return self.log_test("Workeen Delete Spot/Location", overall_success, details)
+            else:
+                return self.log_test("Workeen Delete Spot/Location", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen Delete Spot/Location", False, f"- Error: {str(e)}")
+
     def run_all_tests(self) -> Dict[str, Any]:
         """Run all backend tests"""
         print("🚀 Starting RAG Assistant Backend Testing")
