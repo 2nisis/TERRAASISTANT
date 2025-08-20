@@ -1207,7 +1207,13 @@ Context:
 
 User Question: {query}
 
-Please provide a detailed answer based on the context provided. If the context doesn't contain enough information to fully answer the question, respond with: "For accurate information please visit the website"."""
+IMPORTANT GUIDELINES:
+- Only provide information that is explicitly stated or clearly derivable from the context
+- If the context doesn't contain enough information to fully answer the question, respond with: "For accurate information please visit the website"
+- Do NOT make assumptions or provide information not supported by the context
+- Do NOT hallucinate or invent technical details, API endpoints, screen steps, or specific procedures not mentioned in the context
+- For technical implementation questions requiring exact steps or specifications, direct users to official documentation
+- Be honest about limitations in the available information"""
 
     user_message = UserMessage(text=prompt)
     response = await llm_chat.send_message(user_message)
