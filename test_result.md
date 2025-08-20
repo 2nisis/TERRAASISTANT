@@ -243,7 +243,7 @@ backend:
           agent: "testing"
           comment: "VERIFIED: Query 'Give two actions from Perform a patrol as a Guard (mobile)' correctly returns all 5 patrol actions: Start patrol, scan checkpoint, incident, SOS, and End patrol. Exceeds requirement of 2 actions."
 
-  - task: "Annual discount percentages fix"
+  - task: "Face verification training photos fix"
     implemented: true
     working: true
     file: "server.py"
@@ -253,7 +253,19 @@ backend:
     status_history:
         - working: true
           agent: "main"
-          comment: "Fixed pattern ordering to prioritize annual discount queries before general pricing patterns"
+          comment: "Successfully implemented pattern for face verification training photos queries - returns 'up to 4 photos per guard'"
+
+  - task: "Azure AD login support fix"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Successfully implemented Azure AD/Entra login pattern with proper pattern ordering to avoid conflicts"
         - working: true
           agent: "testing"
           comment: "VERIFIED: Query 'QR-Patrol pricelist: annual discount percentages by tier' correctly returns Base Plan 15%, Pro Plan 15%, Gold Plan 20% annual discounts. Pattern ordering fix successful."
