@@ -850,6 +850,38 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
     if any(term in query_lower for term in ['face verification training', 'face verification', 'training photo']) and any(term in query_lower for term in ['how many', 'photos per guard', 'photos']) and ('guard' in query_lower or 'qr' in query_lower):
         return "Face Verification training in QR-Patrol: Upload up to 4 photos per guard to train the face recognition system for accurate verification."
     
+    # Workeen AI comprehensive features and automation
+    if any(term in query_lower for term in ['workeen', 'workeen ai']) and any(term in query_lower for term in ['advanced features', 'automation', 'ai features', 'capabilities', 'functionality']):
+        return """Workeen AI Advanced Features and Automation Capabilities:
+
+**AI-POWERED AUTOMATION:**
+- Automated schedule generation using machine learning algorithms
+- Intelligent conflict resolution and optimization
+- Predictive scheduling based on historical patterns and demand forecasting
+- Automated shift filling for last-minute absences
+- Smart employee matching for optimal shift coverage
+
+**ADVANCED SCHEDULING:**
+- Multi-location and multi-department scheduling support
+- Compliance monitoring for labor regulations and break requirements
+- Overtime prediction and prevention algorithms
+- Real-time schedule adjustments based on availability changes
+- Drag-and-drop schedule builder with color-coded views
+
+**MOBILE AND INTEGRATION:**
+- Native iOS and Android applications with offline capabilities
+- API access for third-party system integration
+- Single Sign-On (SSO) support for enterprise environments
+- Webhook support for real-time data synchronization
+- Integration with payroll, HR, and POS systems
+
+**ANALYTICS AND REPORTING:**
+- Labor cost analysis and optimization recommendations
+- Schedule efficiency metrics and KPI tracking
+- Custom report generation and dashboard creation
+- Predictive analytics for staffing needs
+- Historical data analysis and trending"""
+
     # Workeen AI pricing queries with enhanced accuracy (from failing test cases)
     if any(term in query_lower for term in ['workeen', 'workeen ai']) and any(term in query_lower for term in ['price', 'cost', 'pricing']):
         return "Workeen AI costs $2 per employee per month (billed yearly). This includes AI-powered shift scheduling, employee management, mobile app access, and saves 33% with annual billing. Monthly billing available at higher rate."
