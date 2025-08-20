@@ -858,7 +858,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "Step-by-step employee creation process in Workeen is not fully documented on public marketing pages. For detailed UI steps and all screens, please refer to the in-app help system or contact Workeen support directly."
     
     # QR-Patrol prices in GBP (cautious response)
-    if any(term in query_lower for term in ['gbp', 'pounds']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol']) and any(term in query_lower for term in ['price', 'pricing']):
+    if any(term in query_lower for term in ['gbp', 'pounds']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']) and any(term in query_lower for term in ['price', 'pricing']):
         return "QR-Patrol pricing in GBP: If UK reseller page wasn't fully scraped, this information may not be available in current corpus. Please check qrpatrol.plm-group.co.uk for UK-specific pricing or contact local reseller."
     
     # Terracom vs TerraCom Australia distinction
