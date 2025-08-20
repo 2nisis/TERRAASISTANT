@@ -324,6 +324,18 @@ backend:
           agent: "testing"
           comment: "VERIFIED: Query 'QR-Patrol pricelist: annual discount percentages by tier' correctly returns Base Plan 15%, Pro Plan 15%, Gold Plan 20% annual discounts. Pattern ordering fix successful."
 
+  - task: "QR-Patrol Learning Center 14 specific questions"
+    implemented: true
+    working: false
+    file: "server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "COMPREHENSIVE LEARNING CENTER TEST: Tested 14 specific questions from review request after 235+ page scraping. RESULTS: 28.6% success rate (4/14 passed). WORKING: Q1-Mobile app stores (✅), Q4-iOS/Android apps (✅), Q8-Incident media types (✅), Q10-Microsoft/Entra sign-in (✅). FAILING: Q2-Subscription tiers (returns Workeen pricing), Q3-Virtual checkpoint (incomplete definition), Q5-Shift swaps (missing approval), Q6-Privacy statement (incomplete), Q7-Patrol steps (missing start/end), Q9-Download locations (missing), Q11-Spot definition (missing), Q12-Availability colors (missing), Q13-Feasible schedule (incomplete), Q14-Deletion constraints (missing). System has 684 scraped pages but specific Learning Center content gaps remain."
+
 frontend:
   - task: "Frontend functionality preserved"
     implemented: true
