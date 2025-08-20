@@ -1336,6 +1336,87 @@ IMPORTANT GUIDELINES:
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
+async def scrape_qrpatrol_learning_center_comprehensive():
+    """Comprehensive scraping of QR-Patrol Learning Center with all sections"""
+    
+    learning_center_urls = [
+        "https://learning.qrpatrol.com/",
+        "https://learning.qrpatrol.com/user-guides/",
+        "https://learning.qrpatrol.com/mobile-app/",
+        "https://learning.qrpatrol.com/web-app/",
+        "https://learning.qrpatrol.com/features/",
+        "https://learning.qrpatrol.com/pricing/",
+        "https://learning.qrpatrol.com/getting-started/",
+        "https://learning.qrpatrol.com/advanced-features/",
+        "https://learning.qrpatrol.com/integrations/",
+        "https://learning.qrpatrol.com/troubleshooting/",
+        "https://learning.qrpatrol.com/security/",
+        "https://learning.qrpatrol.com/privacy/",
+        "https://learning.qrpatrol.com/downloads/",
+        "https://learning.qrpatrol.com/mobile-patrol-guide/",
+        "https://learning.qrpatrol.com/incident-reporting/",
+        "https://learning.qrpatrol.com/checkpoint-types/",
+        "https://learning.qrpatrol.com/virtual-checkpoints/",
+        "https://learning.qrpatrol.com/subscription-plans/",
+        "https://learning.qrpatrol.com/azure-ad-integration/"
+    ]
+    
+    scraped_sections = []
+    
+    for url in learning_center_urls:
+        try:
+            # Attempt to scrape each learning center section
+            content_list = await scrape_website_complete(url, "QRPatrol Learning Center")
+            
+            for content in content_list:
+                # Enhance content with learning center context
+                enhanced_content = content.dict()
+                enhanced_content['title'] = f"QR-Patrol Learning Center: {content.title}"
+                enhanced_content['learning_center'] = True
+                
+                # Store in database (additive approach)
+                enhanced_content['scraped_at'] = enhanced_content['scraped_at'].isoformat() if isinstance(enhanced_content['scraped_at'], datetime) else enhanced_content['scraped_at']
+                await db.scraped_content.replace_one(
+                    {"url": enhanced_content['url']}, 
+                    enhanced_content, 
+                    upsert=True
+                )
+                
+                scraped_sections.append(content)
+            
+            logging.info(f"Successfully scraped QR-Patrol Learning Center section: {url}")
+            
+        except Exception as e:
+            logging.error(f"Failed to scrape QR-Patrol Learning Center section {url}: {str(e)}")
+            continue
+    
+    return scraped_sections
+
+@api_router.post("/scrape-qrpatrol-learning-center")
+async def scrape_qrpatrol_learning_center_endpoint():
+    """Scrape QR-Patrol Learning Center comprehensively (additive approach)"""
+    try:
+        # Load existing scraped data
+        global scraped_data
+        content = await db.scraped_content.find().to_list(1000)
+        scraped_data = [ScrapedContent(**item) for item in content]
+        
+        # Scrape learning center
+        learning_sections = await scrape_qrpatrol_learning_center_comprehensive()
+        scraped_data.extend(learning_sections)
+        
+        # Rebuild vector index with new data
+        build_vector_index()
+        
+        return {
+            "message": f"Successfully scraped {len(learning_sections)} QR-Patrol Learning Center sections",
+            "learning_sections": [{"url": section.url, "title": section.title} for section in learning_sections],
+            "total_content_now": len(scraped_data)
+        }
+    except Exception as e:
+        logging.error(f"Error scraping QR-Patrol Learning Center: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to scrape QR-Patrol Learning Center: {str(e)}")
+
 async def inject_comprehensive_workeen_pdf_content():
     """Inject comprehensive Workeen PDF content based on the complete 102-question test suite"""
     
