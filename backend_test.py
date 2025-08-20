@@ -1237,6 +1237,41 @@ class RAGAssistantTester:
         self.test_face_verification_training()
         self.test_azure_ad_login()
         
+        # WORKEEN AI PDF CONTENT INTEGRATION TESTS (21 specific questions)
+        print("\n📋 Testing Workeen AI PDF Content Integration (21 Questions)...")
+        print("   Sign-in & First Steps (Q1-Q4):")
+        self.test_workeen_signin_location()
+        self.test_workeen_first_login()
+        self.test_workeen_password_reset()
+        self.test_workeen_timezone_setting()
+        
+        print("   Account & Company Structure (Q5-Q8):")
+        self.test_workeen_company_details()
+        self.test_workeen_department_requirement()
+        self.test_workeen_department_settings()
+        self.test_workeen_department_move()
+        
+        print("   Users & Roles (Q9-Q12):")
+        self.test_workeen_user_roles()
+        self.test_workeen_global_admin_capabilities()
+        self.test_workeen_division_admin_permissions()
+        self.test_workeen_password_complexity()
+        
+        print("   Skills & Employment (Q13-Q16):")
+        self.test_workeen_skills_mandatory()
+        self.test_workeen_skills_modeling()
+        self.test_workeen_mandatory_vs_desired_skills()
+        self.test_workeen_employment_rules()
+        
+        print("   Employees & Groups (Q17-Q19):")
+        self.test_workeen_add_employees_location()
+        self.test_workeen_employee_fields()
+        self.test_workeen_employee_group_types()
+        
+        print("   Clients, Locations, Spots (Q20-Q21):")
+        self.test_workeen_spots_definition()
+        self.test_workeen_delete_spot_location()
+        
         # Pattern variations and edge cases
         print("\n🔄 Testing Pattern Variations and Edge Cases...")
         self.test_qrpatrol_pattern_variations()
