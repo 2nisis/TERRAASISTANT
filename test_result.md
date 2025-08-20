@@ -137,6 +137,9 @@ backend:
         - working: true
           agent: "main"
           comment: "Enhanced pricing patterns and moved annual discount patterns before general pricing to prevent conflicts. Now accurately returns pricing details."
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Query 'QR-Patrol pricing: Starting from per guard/month' correctly returns Base $2.46, Pro $4.91, Gold $9.25 USD pricing with all plan types identified. Pricing accuracy fully restored."
           
   - task: "Enhanced Workeen AI pricing accuracy"
     implemented: true
