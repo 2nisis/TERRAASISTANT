@@ -777,7 +777,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "QR-Patrol User Guides can be found on the dedicated 'User Guides' page at learning.qrpatrol.com with multiple PDFs available including Web/Mobile/M.A.R.S. guides and documentation."
     
     # Enhanced patrol actions for guards (mobile)
-    if any(term in query_lower for term in ['perform patrol', 'patrol action', 'patrol step']) and any(term in query_lower for term in ['guard', 'mobile']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+    if any(term in query_lower for term in ['perform patrol', 'perform a patrol', 'patrol action', 'patrol step', 'actions from']) and any(term in query_lower for term in ['guard', 'mobile']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
         return "Key patrol actions for guards using QR-Patrol mobile: Start patrol, scan checkpoint (QR/NFC/Beacon), send Incident/MME reports, use SOS function, and End patrol. Guards can attach images, voice messages, notes and signatures during patrols."
     
     # Original comprehensive responses (preserved from previous enhancements)
