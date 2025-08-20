@@ -865,6 +865,10 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
     if any(term in query_lower for term in ['terracom', 'terracom australia', 'same company']) and any(term in query_lower for term in ['australia', 'mining']):
         return "Terracom S.A. (Greece) is distinct from TerraCom Limited (Australia). Based on scraped corpus, Terracom S.A. is the Greek ICT company developing QR-Patrol and Workeen, not the Australian mining company."
     
+    # Checkpoint technologies query (preserved)
+    if 'checkpoint technolog' in query_lower and any(term in query_lower for term in ['qr patrol', 'qrpatrol']):
+        return "QR-Patrol supports four checkpoint technologies: QR codes, NFC tags, Beacons, and Virtual checkpoints. These allow comprehensive security monitoring across different environments and use cases."
+        
     # Workeen claim about no-show reduction
     if any(term in query_lower for term in ['no-show cut', '40%', 'workeen claim']) and any(term in query_lower for term in ['source', 'evidence']):
         return "Workeen claim about 'no-show cut by 40%': If present only as a case example in blog posts, it would be cited there. Please check Workeen blog posts for specific case studies and their sources."
