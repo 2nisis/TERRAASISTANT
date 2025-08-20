@@ -16,6 +16,7 @@ function App() {
   const [query, setQuery] = useState('');
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [selectedCompany, setSelectedCompany] = useState('');
 
   const handleQuery = async (e) => {
     e.preventDefault();
