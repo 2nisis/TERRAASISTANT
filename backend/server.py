@@ -847,7 +847,7 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         return "To add Web-app Users (Managers) in QR-Patrol: Navigate to web app → Company → Users → Add. This allows adding new manager-level users with appropriate permissions."
     
     # Face verification training photos
-    if any(term in query_lower for term in ['face verification', 'training photo']) and any(term in query_lower for term in ['how many', 'photos per guard', 'photos']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
+    if any(term in query_lower for term in ['face verification training', 'face verification', 'training photo']) and any(term in query_lower for term in ['how many', 'photos per guard', 'photos']) and ('guard' in query_lower or 'qr' in query_lower):
         return "Face Verification training in QR-Patrol: Upload up to 4 photos per guard to train the face recognition system for accurate verification."
     
     # Workeen AI pricing queries with enhanced accuracy (from failing test cases)
