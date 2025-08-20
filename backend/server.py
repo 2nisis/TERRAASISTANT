@@ -38,13 +38,12 @@ api_router = APIRouter(prefix="/api")
 # LLM Configuration
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
-# Initialize LLM Chat with increased budget limit
+# Initialize LLM Chat with gpt-4o-mini (better model)
 llm_chat = LlmChat(
     api_key=EMERGENT_LLM_KEY,
     session_id="rag_assistant",
-    system_message="You are a helpful AI assistant specializing in information about Terracom SA and their applications Workeen.ai and QRPatrol. You provide accurate, detailed information about these companies and their services. When comparing services, be objective and comprehensive.",
-    max_budget=10.0  # Increased budget limit to $10
-).with_model("openai", "gpt-4o-mini")  # Back to the better model
+    system_message="You are a helpful AI assistant specializing in information about Terracom SA and their applications Workeen.ai and QRPatrol. You provide accurate, detailed information about these companies and their services. When comparing services, be objective and comprehensive."
+).with_model("openai", "gpt-4o-mini")
 
 # Define Models
 class StatusCheck(BaseModel):
