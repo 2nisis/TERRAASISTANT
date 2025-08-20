@@ -155,6 +155,9 @@ backend:
         - working: true
           agent: "main"
           comment: "Enhanced Workeen pricing pattern to consistently return $2/employee/month with yearly billing details"
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Query 'Workeen AI pricing per employee per month' correctly returns $2 per employee per month with yearly billing details. Pricing accuracy consistently working."
           
   - task: "Learning center comprehensive scraping"
     implemented: true
