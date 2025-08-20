@@ -246,11 +246,14 @@ backend:
     file: "server.py"
     stuck_count: 1
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "testing"
           comment: "Pattern variations 'qr-patrol' and 'qr patrol' not consistently returning security/guard context. Only 'qrpatrol' pattern working correctly. Pattern matching needs enhancement."
+        - working: false
+          agent: "testing"
+          comment: "CONFIRMED ISSUE: Tested pattern variations - 'qr-patrol' and 'qr patrol' return cautious response 'for accurate information please visit the website' instead of QR-Patrol information. Only 'qrpatrol' (no spaces/hyphens) works correctly with full QR-Patrol context. Success rate: 33.3% (1/3 patterns). Pattern matching enhancement needed for hyphenated and spaced variations."
 
   - task: "Enhanced patrol actions response"
     implemented: true
