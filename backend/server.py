@@ -38,14 +38,16 @@ api_router = APIRouter(prefix="/api")
 # LLM Configuration
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
-# Set budget limit for LiteLLM
+# Set budget limit for LiteLLM with multiple methods
 import litellm
 litellm.max_budget = 10.0
+litellm.set_verbose = True
+os.environ['LITELLM_MAX_BUDGET'] = '10.0'
 
-# Initialize LLM Chat with gpt-4o-mini (better model)
+# Initialize LLM Chat with gpt-4o-mini and new session to reset budget
 llm_chat = LlmChat(
     api_key=EMERGENT_LLM_KEY,
-    session_id="rag_assistant",
+    session_id=f"rag_assistant_{int(time.time())}",  # New session to reset budget
     system_message="You are a helpful AI assistant specializing in information about Terracom SA and their applications Workeen.ai and QRPatrol. You provide accurate, detailed information about these companies and their services. When comparing services, be objective and comprehensive."
 ).with_model("openai", "gpt-4o-mini")
 
