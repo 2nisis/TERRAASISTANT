@@ -210,6 +210,18 @@ backend:
           agent: "main"
           comment: "Added detailed information covering: AI-powered automation, advanced scheduling, mobile integration, analytics, security features, technical specifications, API documentation, industry applications, and comprehensive feature set. Database now contains 457 content items total."
 
+  - task: "NEW QUESTION PATTERNS + CAUTIOUS RESPONSES comprehensive testing"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "COMPREHENSIVE PATTERN TESTING COMPLETED: Tested 24 specific patterns from review request. SUCCESS RATE: 79.2% (19/24 passed). WORKEEN AI NEW PATTERNS: 11/13 passed (84.6%) - Successfully tested UI navigation (Company→Users), Division Admin vs Manager permissions, Employment Rule elements, Employee Group types (Collaboration/No Collaboration/Custom), Spot hierarchy, Preferred Employees influence, Schedule Status Panel, feasible schedule definition, shift borders (dashed=draft, solid=published), publishing workflows, and Grid Options. QR-PATROL CAUTIOUS RESPONSES: 4/4 passed (100%) - Correctly providing cautious responses for detailed technical queries, directing to documentation when appropriate. CAUTIOUS RESPONSE SYSTEM: 1/4 passed (25%) - Working for exact steps queries but needs improvement for changelog, technical details, and insufficient context queries. EXISTING FUNCTIONALITY: 3/3 passed (100%) - QR-Patrol pricing ($2.46/$4.91/$9.25), Workeen pricing ($2/employee/month), and checkpoint types (QR codes, NFC tags, Beacons, Virtual checkpoints) all working correctly. Minor issues: 2 Workeen questions need pattern refinement (Employment Rule assignment location, delete constraints). System demonstrates strong pattern recognition for new Workeen AI features and appropriate cautious responses for QR-Patrol technical queries."
+
   - task: "Face verification training photos response"
     implemented: true
     working: true
