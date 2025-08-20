@@ -910,7 +910,6 @@ Please provide a detailed answer based on the context provided. If the context d
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
-@api_router.post("/scrape")
 async def scrape_companies():
     """Scrape content from all company websites comprehensively"""
     global scraped_data
@@ -918,7 +917,9 @@ async def scrape_companies():
     urls_to_scrape = [
         ("https://workeen.ai/", "Workeen.ai"),
         ("https://www.qrpatrol.com/", "QRPatrol"),
-        ("https://www.terracom.gr/", "Terracom SA")
+        ("https://www.terracom.gr/", "Terracom SA"),
+        ("https://learning.qrpatrol.com/", "QRPatrol Learning Center"),  # Added learning center
+        ("https://workeen.ai/learning-center/", "Workeen Learning Center")  # Added Workeen learning center
     ]
     
     scraped_data = []
@@ -929,7 +930,7 @@ async def scrape_companies():
             content_list = await scrape_website_complete(url, company)
             scraped_data.extend(content_list)
             
-            # Store in MongoDB
+            # Store in MongoDB (additive approach - no deletion)
             for content in content_list:
                 content_dict = content.dict()
                 content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
