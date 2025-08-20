@@ -218,6 +218,9 @@ backend:
         - working: true
           agent: "main"
           comment: "Fixed pattern ordering to prioritize annual discount queries before general pricing patterns"
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Query 'QR-Patrol pricelist: annual discount percentages by tier' correctly returns Base Plan 15%, Pro Plan 15%, Gold Plan 20% annual discounts. Pattern ordering fix successful."
 
 frontend:
   - task: "Frontend functionality preserved"
