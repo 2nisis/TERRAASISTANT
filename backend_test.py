@@ -328,6 +328,319 @@ class RAGAssistantTester:
         except Exception as e:
             return self.log_test("Error Handling", False, f"- Error: {str(e)}")
 
+    # HIGH PRIORITY FAILING TEST CASES (Recently Fixed)
+    def test_qrpatrol_checkpoint_types(self) -> bool:
+        """Test QRPatrol checkpoint types query - HIGH PRIORITY"""
+        try:
+            query = "Which checkpoint types does QR-Patrol support?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing QRPatrol Checkpoint Types: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should return "QR codes, NFC tags, Beacons, Virtual checkpoints"
+                expected_types = ['qr codes', 'nfc tags', 'beacons', 'virtual checkpoints']
+                found_types = [t for t in expected_types if t in answer]
+                
+                # Must find all 4 checkpoint types
+                all_types_found = len(found_types) == 4
+                
+                details = f"- Found types: {found_types} ({len(found_types)}/4)"
+                return self.log_test("QRPatrol Checkpoint Types", all_types_found, details)
+            else:
+                return self.log_test("QRPatrol Checkpoint Types", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("QRPatrol Checkpoint Types", False, f"- Error: {str(e)}")
+
+    def test_qrpatrol_pricing_queries(self) -> bool:
+        """Test QRPatrol pricing queries - HIGH PRIORITY"""
+        try:
+            query = "QR-Patrol pricing: Starting from per guard/month"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing QRPatrol Pricing: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '')
+                
+                # Expected: Should return Base $2.46, Pro $4.91, Gold $9.25 USD pricing
+                expected_prices = ['2.46', '4.91', '9.25']
+                found_prices = [p for p in expected_prices if p in answer]
+                
+                # Should mention Base, Pro, Gold plans
+                plan_types = ['base', 'pro', 'gold']
+                found_plans = [p for p in plan_types if p.lower() in answer.lower()]
+                
+                has_all_prices = len(found_prices) == 3
+                has_all_plans = len(found_plans) == 3
+                
+                overall_success = has_all_prices and has_all_plans
+                details = f"- Prices: {found_prices}, Plans: {found_plans}"
+                return self.log_test("QRPatrol Pricing Queries", overall_success, details)
+            else:
+                return self.log_test("QRPatrol Pricing Queries", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("QRPatrol Pricing Queries", False, f"- Error: {str(e)}")
+
+    def test_qrpatrol_annual_discounts(self) -> bool:
+        """Test QRPatrol annual discount percentages - HIGH PRIORITY"""
+        try:
+            query = "QR-Patrol pricelist: annual discount percentages by tier"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing QRPatrol Annual Discounts: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '')
+                
+                # Expected: Should return "Base Plan 15%, Pro Plan 15%, Gold Plan 20%"
+                expected_discounts = ['15%', '20%']
+                found_discounts = [d for d in expected_discounts if d in answer]
+                
+                # Should mention Base and Pro 15%, Gold 20%
+                has_base_pro_15 = 'base' in answer.lower() and 'pro' in answer.lower() and '15%' in answer
+                has_gold_20 = 'gold' in answer.lower() and '20%' in answer
+                
+                overall_success = has_base_pro_15 and has_gold_20
+                details = f"- Found discounts: {found_discounts}, Base/Pro 15%: {has_base_pro_15}, Gold 20%: {has_gold_20}"
+                return self.log_test("QRPatrol Annual Discounts", overall_success, details)
+            else:
+                return self.log_test("QRPatrol Annual Discounts", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("QRPatrol Annual Discounts", False, f"- Error: {str(e)}")
+
+    def test_guard_patrol_actions(self) -> bool:
+        """Test Guard patrol actions query - HIGH PRIORITY"""
+        try:
+            query = "Give two actions from Perform a patrol as a Guard (mobile)"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing Guard Patrol Actions: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention specific patrol steps like Start patrol, scan checkpoint, send Incident/MME, SOS, End patrol
+                expected_actions = ['start patrol', 'scan checkpoint', 'incident', 'sos', 'end patrol']
+                found_actions = [a for a in expected_actions if a in answer]
+                
+                # Should find at least 2 actions as requested
+                has_sufficient_actions = len(found_actions) >= 2
+                
+                details = f"- Found actions: {found_actions} ({len(found_actions)}/5 possible)"
+                return self.log_test("Guard Patrol Actions", has_sufficient_actions, details)
+            else:
+                return self.log_test("Guard Patrol Actions", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Guard Patrol Actions", False, f"- Error: {str(e)}")
+
+    def test_qrpatrol_user_guides(self) -> bool:
+        """Test QRPatrol User Guides location - HIGH PRIORITY"""
+        try:
+            query = "Where do I find QR-Patrol User Guides?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing QRPatrol User Guides: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention learning.qrpatrol.com and PDFs
+                expected_elements = ['learning.qrpatrol.com', 'pdf']
+                found_elements = [e for e in expected_elements if e in answer]
+                
+                # Should mention both learning center and PDFs
+                has_learning_center = 'learning.qrpatrol.com' in answer
+                has_pdf_mention = 'pdf' in answer
+                
+                overall_success = has_learning_center and has_pdf_mention
+                details = f"- Learning center: {has_learning_center}, PDF mention: {has_pdf_mention}"
+                return self.log_test("QRPatrol User Guides", overall_success, details)
+            else:
+                return self.log_test("QRPatrol User Guides", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("QRPatrol User Guides", False, f"- Error: {str(e)}")
+
+    def test_workeen_ai_pricing(self) -> bool:
+        """Test Workeen AI pricing query - HIGH PRIORITY"""
+        try:
+            query = "Workeen AI pricing per employee per month"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing Workeen AI Pricing: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '')
+                
+                # Expected: Should return $2 per employee per month (billed yearly)
+                has_price_2 = '$2' in answer
+                has_per_employee = 'per employee' in answer.lower()
+                has_per_month = 'per month' in answer.lower()
+                has_yearly_billing = 'yearly' in answer.lower() or 'annual' in answer.lower()
+                
+                overall_success = has_price_2 and has_per_employee and has_per_month
+                details = f"- $2: {has_price_2}, per employee: {has_per_employee}, per month: {has_per_month}, yearly: {has_yearly_billing}"
+                return self.log_test("Workeen AI Pricing", overall_success, details)
+            else:
+                return self.log_test("Workeen AI Pricing", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Workeen AI Pricing", False, f"- Error: {str(e)}")
+
+    def test_face_verification_training(self) -> bool:
+        """Test Face Verification training photos query - HIGH PRIORITY"""
+        try:
+            query = "Face Verification training: how many photos per guard?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing Face Verification Training: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should return "up to 4 photos"
+                has_4_photos = '4 photos' in answer or 'up to 4' in answer
+                has_face_verification = 'face verification' in answer
+                
+                overall_success = has_4_photos and has_face_verification
+                details = f"- 4 photos: {has_4_photos}, Face verification: {has_face_verification}"
+                return self.log_test("Face Verification Training", overall_success, details)
+            else:
+                return self.log_test("Face Verification Training", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Face Verification Training", False, f"- Error: {str(e)}")
+
+    def test_azure_ad_login(self) -> bool:
+        """Test Azure AD login option query - HIGH PRIORITY"""
+        try:
+            query = "Azure AD/Entra login option for QR-Patrol web app?"
+            payload = {"query": query, "max_results": 5}
+            
+            print(f"🎯 Testing Azure AD Login: '{query}'")
+            response = requests.post(f"{self.api_url}/query", json=payload, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                data = response.json()
+                answer = data.get('answer', '').lower()
+                
+                # Expected: Should mention support when enabled + Microsoft sign-in
+                has_azure_support = 'azure' in answer or 'entra' in answer
+                has_microsoft_signin = 'microsoft' in answer and 'sign' in answer
+                has_enabled_mention = 'enabled' in answer or 'administrator' in answer
+                
+                overall_success = has_azure_support and (has_microsoft_signin or has_enabled_mention)
+                details = f"- Azure/Entra: {has_azure_support}, Microsoft sign-in: {has_microsoft_signin}, Enabled: {has_enabled_mention}"
+                return self.log_test("Azure AD Login", overall_success, details)
+            else:
+                return self.log_test("Azure AD Login", False, f"- Status: {response.status_code}")
+                
+        except Exception as e:
+            return self.log_test("Azure AD Login", False, f"- Error: {str(e)}")
+
+    def test_qrpatrol_pattern_variations(self) -> bool:
+        """Test various QR-Patrol pattern variations"""
+        try:
+            patterns = ["qr-patrol", "qr patrol", "qrpatrol"]
+            all_success = True
+            details_list = []
+            
+            for pattern in patterns:
+                query = f"What is {pattern}?"
+                payload = {"query": query, "max_results": 3}
+                
+                print(f"🔄 Testing pattern variation: '{pattern}'")
+                response = requests.post(f"{self.api_url}/query", json=payload, timeout=20)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    answer = data.get('answer', '').lower()
+                    
+                    # Should recognize all variations and provide QR-Patrol info
+                    mentions_qrpatrol = any(p in answer for p in ['qrpatrol', 'qr patrol', 'qr-patrol'])
+                    mentions_security = 'security' in answer or 'patrol' in answer or 'guard' in answer
+                    
+                    pattern_success = mentions_qrpatrol and mentions_security
+                    details_list.append(f"{pattern}: {pattern_success}")
+                    
+                    if not pattern_success:
+                        all_success = False
+                else:
+                    all_success = False
+                    details_list.append(f"{pattern}: HTTP {response.status_code}")
+            
+            details = f"- Patterns: {', '.join(details_list)}"
+            return self.log_test("QRPatrol Pattern Variations", all_success, details)
+                
+        except Exception as e:
+            return self.log_test("QRPatrol Pattern Variations", False, f"- Error: {str(e)}")
+
+    def test_pricing_edge_cases(self) -> bool:
+        """Test edge cases for pricing queries"""
+        try:
+            edge_queries = [
+                "How much does QR-Patrol cost?",
+                "Workeen pricing information",
+                "QRPatrol Gold plan price"
+            ]
+            
+            successful_queries = 0
+            total_queries = len(edge_queries)
+            
+            for query in edge_queries:
+                payload = {"query": query, "max_results": 3}
+                
+                print(f"💰 Testing pricing edge case: '{query}'")
+                response = requests.post(f"{self.api_url}/query", json=payload, timeout=20)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    answer = data.get('answer', '').lower()
+                    
+                    # Should provide pricing information
+                    has_pricing = any(indicator in answer for indicator in ['$', 'usd', 'price', 'cost', 'per month', 'per employee'])
+                    
+                    if has_pricing:
+                        successful_queries += 1
+            
+            success_rate = successful_queries / total_queries
+            overall_success = success_rate >= 0.67  # At least 2/3 should work
+            
+            details = f"- Success rate: {successful_queries}/{total_queries} ({success_rate:.1%})"
+            return self.log_test("Pricing Edge Cases", overall_success, details)
+                
+        except Exception as e:
+            return self.log_test("Pricing Edge Cases", False, f"- Error: {str(e)}")
+
     def run_all_tests(self) -> Dict[str, Any]:
         """Run all backend tests"""
         print("🚀 Starting RAG Assistant Backend Testing")
