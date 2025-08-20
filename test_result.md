@@ -192,6 +192,42 @@ backend:
           agent: "main"
           comment: "Implemented inject_workeen_guide_data() function to add comprehensive Workeen feature guide content"
 
+  - task: "Face verification training photos response"
+    implemented: true
+    working: false
+    file: "server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "Query 'Face Verification training: how many photos per guard?' not returning expected 'up to 4 photos' information. Direct response pattern may need enhancement."
+
+  - task: "Azure AD login support response"
+    implemented: true
+    working: false
+    file: "server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "Query 'Azure AD/Entra login option for QR-Patrol web app?' not recognizing Azure/Entra mentions or Microsoft sign-in support. Direct response pattern needs implementation."
+
+  - task: "QR-Patrol pattern variations support"
+    implemented: true
+    working: false
+    file: "server.py"
+    stuck_count: 1
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "Pattern variations 'qr-patrol' and 'qr patrol' not consistently returning security/guard context. Only 'qrpatrol' pattern working correctly. Pattern matching needs enhancement."
+
   - task: "Enhanced patrol actions response"
     implemented: true
     working: true
