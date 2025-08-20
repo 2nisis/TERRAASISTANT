@@ -38,6 +38,10 @@ api_router = APIRouter(prefix="/api")
 # LLM Configuration
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
+# Set budget limit for LiteLLM
+import litellm
+litellm.max_budget = 10.0
+
 # Initialize LLM Chat with gpt-4o-mini (better model)
 llm_chat = LlmChat(
     api_key=EMERGENT_LLM_KEY,
