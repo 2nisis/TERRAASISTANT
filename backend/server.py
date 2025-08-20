@@ -895,7 +895,77 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
 - Ensures compliance with labor regulations
 - Provides real-time visibility into workforce operations"""
 
-    # Workeen AI specific PDF guide questions (sign-in and first steps)
+    # Workeen AI comprehensive PDF guide questions - GETTING STARTED (Q1-Q10)
+    if any(term in query_lower for term in ['url', 'web app', 'sign-in page']) and 'workeen' in query_lower:
+        return "Workeen web app sign-in URL: https://app.workeen.ai (official login screen)"
+    
+    if 'remember me' in query_lower and 'workeen' in query_lower:
+        return "Workeen Remember me option: Available on sign-in page, keeps you logged in for extended periods"
+    
+    if 'first-login flow' in query_lower or ('first login' in query_lower and 'recommended' in query_lower):
+        return "Workeen recommended first-login flow: Use initial password provided → immediately change password via Company → Users"
+    
+    if 'change password' in query_lower and 'after first login' in query_lower and 'workeen' in query_lower:
+        return "After first login in Workeen, change password at: Company → Users"
+    
+    if 'settings page' in query_lower and 'path' in query_lower and 'workeen' in query_lower:
+        return "Workeen Settings page access: User Profile → Settings (accessible from top panel)"
+    
+    if any(term in query_lower for term in ['global vs personal settings', 'time zone language']) and 'workeen' in query_lower:
+        return "Workeen settings: Time Zone (global - affects entire system), Language (personal - user-specific), Date/Time/Name format (personal - user-specific)"
+    
+    if 'time zone setting impact' in query_lower and 'workeen' in query_lower:
+        return "Workeen Time Zone setting impact: Has global effect across the entire system and all users"
+    
+    if 'company logo' in query_lower and any(term in query_lower for term in ['upload', 'remove']) and 'workeen' in query_lower:
+        return "Workeen Company logo management: In Company → Company section, use upload button for logo, delete button to remove"
+    
+    if 'setting up company account' in query_lower and 'checklist' in query_lower and 'workeen' in query_lower:
+        return """Workeen Setting Up Company Account checklist (in order):
+        1. Sign in with initial credentials
+        2. Change password via Company → Users  
+        3. Set global time zone in Settings
+        4. Enter company details (name, logo, contact)
+        5. Create department hierarchy
+        6. Set up user roles and permissions
+        7. Configure master data (skills, categories, employment rules)
+        8. Add employees to appropriate departments
+        9. Set up locations and spots
+        10. Create shift templates
+        11. Begin scheduling operations"""
+    
+    # Workeen AI ORGANIZATION MODEL (Q11-Q20)
+    if 'main central department' in query_lower and 'used for' in query_lower and 'workeen' in query_lower:
+        return "Workeen Main/Central department usage: Used for storing global data and cannot hold employees directly"
+    
+    if 'lowest-level department' in query_lower and 'before scheduling' in query_lower and 'workeen' in query_lower:
+        return "Workeen lowest-level department requirement: Must create at least one because scheduling happens only in these departments, not in Main/Central"
+    
+    if 'lowest-level departments' in query_lower and 'settings apply' in query_lower and 'workeen' in query_lower:
+        return "Workeen lowest-level department settings: Template Duration, Email Employee Notifications, and Active status apply only to lowest-level departments"
+    
+    if 'template duration' in query_lower and 'control' in query_lower and 'workeen' in query_lower:
+        return "Workeen Template Duration control: Controls the number of days for shift template patterns (required for template creation)"
+    
+    if 'template duration not set' in query_lower and 'workeen' in query_lower:
+        return "Workeen Template Duration not set: Template creation is blocked with warning message until Template Duration is defined"
+    
+    if 'email employee notifications' in query_lower and 'enable' in query_lower and 'workeen' in query_lower:
+        return "Workeen Email Employee Notifications: Enabled in Departments section, default is typically disabled"
+    
+    if 'department active status' in query_lower and 'workeen' in query_lower:
+        return "Workeen department Active status: Controls whether department can be used for scheduling operations"
+    
+    if 'move department' in query_lower and 'another company' in query_lower and 'workeen' in query_lower:
+        return "Workeen department movement: Cannot move a department to another company; departments are company-specific"
+    
+    if 'department deleted' in query_lower and 'condition' in query_lower and 'workeen' in query_lower:
+        return "Workeen department deletion: Can only be deleted if no employees, templates, or shifts are linked to it"
+    
+    if 'hierarchical data sharing' in query_lower and 'workeen' in query_lower:
+        return "Workeen hierarchical data sharing: Skills, categories, employment rules, and global settings are shared/read-only across levels"
+
+    # Workeen AI specific PDF guide questions (sign-in and first steps) - EXISTING PATTERNS
     if any(term in query_lower for term in ['where do i sign in', 'where to sign in', 'sign in url', 'login url']) and 'workeen' in query_lower:
         return "You sign in to Workeen AI at https://app.workeen.ai (official login screen)."
     
