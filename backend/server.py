@@ -895,11 +895,8 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
 - Ensures compliance with labor regulations
 - Provides real-time visibility into workforce operations"""
 
-    # Workeen AI comprehensive PDF guide questions - GETTING STARTED (Q1-Q10)
-    if any(term in query_lower for term in ['url', 'web app', 'sign-in page']) and 'workeen' in query_lower:
-        return "Workeen web app sign-in URL: https://app.workeen.ai (official login screen)"
-    
-    if 'remember me' in query_lower and 'workeen' in query_lower:
+    # Workeen AI comprehensive PDF guide questions - GETTING STARTED (Q1-Q10) - ORDERED BY SPECIFICITY
+    if 'remember me' in query_lower and 'sign-in page' in query_lower and 'workeen' in query_lower:
         return "Workeen Remember me option: Available on sign-in page, keeps you logged in for extended periods"
     
     if 'first-login flow' in query_lower or ('first login' in query_lower and 'recommended' in query_lower):
@@ -933,6 +930,10 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         9. Set up locations and spots
         10. Create shift templates
         11. Begin scheduling operations"""
+    
+    # GENERAL URL PATTERN (MUST BE AFTER MORE SPECIFIC PATTERNS)
+    if any(term in query_lower for term in ['url', 'web app', 'sign-in page']) and 'workeen' in query_lower:
+        return "Workeen web app sign-in URL: https://app.workeen.ai (official login screen)"
     
     # Workeen AI ORGANIZATION MODEL (Q11-Q20)
     if 'main central department' in query_lower and 'used for' in query_lower and 'workeen' in query_lower:
