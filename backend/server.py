@@ -1266,11 +1266,11 @@ async def scrape_companies():
         except Exception as e:
             logging.error(f"Failed to scrape {company} - {url}: {str(e)}")
     
-    # Inject Workeen guide data (additive enhancement)
+    # Inject comprehensive Workeen guide data (additive enhancement)
     try:
-        guide_data = await inject_workeen_guide_data()
-        scraped_data.append(guide_data)
-        logging.info("Successfully injected Workeen guide data")
+        guide_sections = await inject_workeen_guide_data()
+        scraped_data.extend(guide_sections)
+        logging.info(f"Successfully injected {len(guide_sections)} comprehensive Workeen guide sections")
     except Exception as e:
         logging.error(f"Failed to inject Workeen guide data: {str(e)}")
     
