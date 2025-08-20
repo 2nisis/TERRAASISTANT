@@ -1186,9 +1186,12 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
     if any(term in query_lower for term in ['qr patrol pro', 'qrpatrol pro']) and any(term in query_lower for term in ['features', 'feature']):
         return "Three key features available only in QR-Patrol PRO: 1) M.A.R.S. app access for advanced mobile management, 2) API access for third-party integrations, 3) Man Down detection and alerts. Additional Pro features include Face Verification and mobile device management."
         
-    # Fallback to regular RAG if no direct match
+    # Fallback to regular RAG with CAUTIOUS APPROACH
     if not retrieved_chunks:
         context = "No relevant information found in the knowledge base."
+        # For queries asking for very specific technical details, be more cautious
+        if any(term in query_lower for term in ['exact steps', 'precise', 'all internal', 'complete changelog', 'full device compatibility', 'api endpoints', 'screen-by-screen']):
+            return "For specific technical implementation details not covered in our knowledge base, please refer to the official documentation or contact support for accurate information."
     else:
         context_parts = []
         for i, chunk in enumerate(retrieved_chunks, 1):
