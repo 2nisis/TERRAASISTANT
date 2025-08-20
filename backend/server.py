@@ -842,10 +842,6 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
         else:
             return "QR Patrol pricing: Base Plan $2.46/guard/month, Pro Plan $4.91/guard/month, Gold Plan $9.25/guard/month (starter tiers). Pro includes face verification, man-down detection, API access, and M.A.R.S. app."
     
-    # Azure AD/Entra login for QR-Patrol
-    if any(term in query_lower for term in ['azure ad', 'entra', 'microsoft', 'azure']) and any(term in query_lower for term in ['login', 'sign in', 'login option']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol', 'web app']):
-        return "Azure AD/Entra login option for QR-Patrol web app: Supported when enabled by administrators. 'Sign in with Microsoft' becomes available after activation via support team."
-    
     # Web app user management
     if any(term in query_lower for term in ['add web-app user', 'add manager', 'add user']) and any(term in query_lower for term in ['qr patrol', 'qrpatrol', 'qr-patrol']):
         return "To add Web-app Users (Managers) in QR-Patrol: Navigate to web app → Company → Users → Add. This allows adding new manager-level users with appropriate permissions."
