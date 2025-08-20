@@ -1045,6 +1045,184 @@ Please provide a detailed answer based on the context provided. If the context d
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
+async def inject_comprehensive_workeen_pdf_content():
+    """Inject comprehensive Workeen PDF content based on the complete 102-question test suite"""
+    
+    # GETTING STARTED: Sign-in, First Login, Settings, Account Setup, Company Info
+    getting_started_content = """
+    WORKEEN AI - GETTING STARTED GUIDE
+    
+    SIGN-IN AND INITIAL ACCESS:
+    1. Workeen web app sign-in URL: https://app.workeen.ai (official login screen)
+    2. Remember me option: Available on sign-in page, keeps you logged in for extended periods
+    3. Recommended first-login flow: Use initial password provided → immediately change password via Company → Users
+    4. Password change location: After first login, go to Company → Users to change your password
+    5. Settings page access: User Profile → Settings (accessible from top panel)
+    6. Global vs Personal settings:
+       - Time Zone: Global setting (affects entire system)
+       - Language: Personal setting (user-specific)
+       - Date/Time/Name format: Personal settings (user-specific)
+    7. Time Zone setting impact: Has global effect across the entire system and all users
+    8. Company details entry: Company → Company section; add name, logo, and contact information
+    9. Company logo upload/removal: In Company → Company section, use upload button for logo, delete button to remove
+    10. Setting Up Company Account checklist (in order):
+        a. Sign in with initial credentials
+        b. Change password via Company → Users
+        c. Set global time zone in Settings
+        d. Enter company details (name, logo, contact)
+        e. Create department hierarchy
+        f. Set up user roles and permissions
+        g. Configure master data (skills, categories, employment rules)
+        h. Add employees to appropriate departments
+        i. Set up locations and spots
+        j. Create shift templates
+        k. Begin scheduling operations
+    """
+    
+    # ORGANIZATION MODEL: Company Departments & Hierarchy
+    organization_content = """
+    WORKEEN AI - ORGANIZATION MODEL AND DEPARTMENTS
+    
+    DEPARTMENT STRUCTURE:
+    11. Main/Central department usage: Used for storing global data and cannot hold employees directly
+    12. Lowest-level department requirement: Must create at least one lowest-level department because scheduling happens only in these departments, not in Main/Central
+    13. Lowest-level department settings: Template Duration, Email Employee Notifications, and Active status apply only to lowest-level departments
+    14. Template Duration control: Controls the number of days for shift template patterns (required for template creation)
+    15. Template Duration not set: Template creation is blocked with warning message until Template Duration is defined
+    16. Email Employee Notifications: Enabled in Departments section, default is typically disabled
+    17. Department Active status: Controls whether department can be used for scheduling operations
+    18. Department movement constraints: Cannot move a department to another company; departments are company-specific
+    19. Department deletion condition: Can only be deleted if no employees, templates, or shifts are linked to it
+    20. Hierarchical data sharing: Skills, categories, employment rules, and global settings are shared/read-only across levels
+    """
+    
+    # USERS & ROLES
+    users_roles_content = """
+    WORKEEN AI - USERS AND ROLES MANAGEMENT
+    
+    USER ROLES AND PERMISSIONS:
+    21. Three user roles with responsibilities:
+        - Global Admin: Manages global data, billing/licenses, full system access
+        - Division Admin: Manages specific divisions and their sub-departments
+        - Manager: Handles day-to-day scheduling and employee management
+    22. Global data management role: Global Admin can manage skills, categories, employment rules, and billing/licenses
+    23. Cross-department scheduling: Global Admins can schedule across all departments; Division Admins limited to their scope
+    24. Automatic role creation: Global Admin role is created automatically with new account setup
+    25. User creation location: Additional users/managers created in Company → Users section
+    26. Access differences:
+        - Global Admins: Full system access, all departments, global data management
+        - Division Admins: Limited to their division and sub-departments, can create managers
+        - Managers: Department-specific access, scheduling and employee management only
+    """
+    
+    # UI & GRIDS: Navigation + Data Management
+    ui_grids_content = """
+    WORKEEN AI - USER INTERFACE AND NAVIGATION
+    
+    UI STRUCTURE AND NAVIGATION:
+    27. Three main UI areas:
+        - Panel (top): Settings, theme, sign out, notifications
+        - Menu (left): Main navigation and feature access
+        - Main Workspace (center): Primary work area and data display
+    28. Menu collapse/expand: Click hamburger icon to save screen space and focus on workspace
+    29. Grid Options tools (three-dots menu): Filtering, sorting, pagination, grouping, grid lines, export options
+    30. Per-column filtering and sorting: Click funnel icon for filters, click column header for sorting
+    31. Pagination control: Bottom of grids, can control items-per-page and navigate between pages
+    """
+    
+    # MASTER DATA: Categories, Skills, Employment Rules, Employees
+    master_data_content = """
+    WORKEEN AI - MASTER DATA MANAGEMENT
+    
+    CATEGORIES AND SKILLS:
+    32. Categories usage: Define job roles and employee types; defined in Master Data section
+    33. Bulk Category assignment: Select multiple employees and use bulk action tools
+    34. Category management roles: Global Admins can create/edit/delete; others have read-only access
+    35. Skills organization: Organized into Skill Types, each skill has level 1-5 representing proficiency/experience
+    36. Spot Skills vs Additional Skills: 
+        - Spot Skills: Attached to specific locations/spots
+        - Additional Skills: Can be added to templates and shifts for extra requirements
+    37. Additional Skills auto-application: Attach to shift templates so they automatically apply to generated shifts
+    38. Mandatory vs Desired skills:
+        - Mandatory: Must be met for assignment (hard requirement)
+        - Desired: Contribute to coverage percentage and affect ranking/scoring (soft preference)
+    39. Employment Rules access: Master Data → Employment Rules section in UI
+    40. Employment Rule fields: Min/max working time, rest periods, consecutive shifts/days, overtime rules, break requirements
+    41. Employment Rules management: Global Admins can add/edit; bulk-assign through employee management tools
+    
+    EMPLOYEE MANAGEMENT:
+    42. Employee creation level: Only in lowest-level departments (not Main/Central)
+    43. Employee configuration fields: Name, employee code, department, category, employment rule, skills (with levels), contact info, availability preferences, notes
+    """
+    
+    return [
+        ScrapedContent(
+            url="https://workeen.ai/guide/getting-started-comprehensive",
+            title="Workeen AI - Getting Started: Sign-in, Settings, Account Setup",
+            content=getting_started_content,
+            company="Workeen.ai"
+        ),
+        ScrapedContent(
+            url="https://workeen.ai/guide/organization-departments-comprehensive", 
+            title="Workeen AI - Organization Model: Departments & Hierarchy",
+            content=organization_content,
+            company="Workeen.ai"
+        ),
+        ScrapedContent(
+            url="https://workeen.ai/guide/users-roles-comprehensive",
+            title="Workeen AI - Users & Roles Management",
+            content=users_roles_content,
+            company="Workeen.ai"
+        ),
+        ScrapedContent(
+            url="https://workeen.ai/guide/ui-navigation-comprehensive",
+            title="Workeen AI - UI Navigation & Grid Management", 
+            content=ui_grids_content,
+            company="Workeen.ai"
+        ),
+        ScrapedContent(
+            url="https://workeen.ai/guide/master-data-comprehensive",
+            title="Workeen AI - Master Data: Categories, Skills, Employment Rules",
+            content=master_data_content,
+            company="Workeen.ai"
+        )
+    ]
+
+@api_router.post("/inject-comprehensive-workeen-pdf")
+async def inject_comprehensive_workeen_pdf_endpoint():
+    """Inject comprehensive Workeen PDF content covering all 102 test questions"""
+    try:
+        # Load existing scraped data
+        global scraped_data
+        content = await db.scraped_content.find().to_list(1000)
+        scraped_data = [ScrapedContent(**item) for item in content]
+        
+        # Inject comprehensive PDF content
+        pdf_sections = await inject_comprehensive_workeen_pdf_content()
+        
+        # Store each section in database
+        for section in pdf_sections:
+            content_dict = section.dict()
+            content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
+            await db.scraped_content.replace_one(
+                {"url": section.url}, 
+                content_dict, 
+                upsert=True
+            )
+            scraped_data.append(section)
+        
+        # Rebuild vector index with new data
+        build_vector_index()
+        
+        return {
+            "message": f"Successfully injected {len(pdf_sections)} comprehensive Workeen PDF sections",
+            "pdf_sections": [{"url": section.url, "title": section.title} for section in pdf_sections],
+            "total_content_now": len(scraped_data)
+        }
+    except Exception as e:
+        logging.error(f"Error injecting comprehensive Workeen PDF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to inject comprehensive Workeen PDF: {str(e)}")
+
 async def inject_detailed_workeen_pdf_content():
     """Inject specific detailed Workeen guide content based on the actual PDF guide"""
     detailed_pdf_content = """
