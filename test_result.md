@@ -119,6 +119,9 @@ backend:
         - working: true
           agent: "main"
           comment: "Fixed pattern matching to include 'qr-patrol' (hyphenated). Now correctly returns: QR codes, NFC tags, Beacons, and Virtual checkpoints"
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Query 'Which checkpoint types does QR-Patrol support?' correctly returns all 4 checkpoint types: QR codes, NFC tags, Beacons, and Virtual checkpoints. Direct response pattern working perfectly."
   
   - task: "Enhanced QRPatrol pricing accuracy"
     implemented: true  
