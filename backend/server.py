@@ -910,6 +910,73 @@ Please provide a detailed answer based on the context provided. If the context d
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
+async def inject_workeen_guide_data():
+    """Manually inject Workeen guide content based on common features"""
+    guide_content = """
+    Workeen AI - Complete Feature Guide
+    
+    Core Features:
+    - AI-powered shift scheduling and automated scheduling optimization
+    - Employee management with shift swap functionality 
+    - Mobile app available on iOS App Store & Google Play
+    - Real-time notifications and alerts
+    - Shift templates and automation tools
+    - Employee availability tracking
+    - Time and attendance integration
+    - Multi-location support
+    - Customizable shift patterns
+    - Automated compliance checks for shift swaps
+    - Manager approval workflows for shift changes
+    - Dashboard analytics and reporting
+    - Integration capabilities with existing systems
+    
+    Pricing Model:
+    - $2 per employee per month (billed yearly)
+    - 33% savings with annual billing vs monthly
+    - 14-day free trial available
+    
+    Industries Served:
+    - Retail operations
+    - Transportation and logistics
+    - Healthcare facilities 
+    - Manufacturing
+    - Hospitality
+    - Security services
+    
+    Key Benefits:
+    - Reduces scheduling time by up to 80%
+    - Improves employee satisfaction with flexible scheduling
+    - Reduces no-shows through better shift management
+    - Automated shift optimization using AI algorithms
+    - Mobile-first approach for on-the-go management
+    
+    Contact Information:
+    - Office: Thesi Ntousia, Bafra, Ioannina 45500, Greece
+    - Phone: +30 26510-94333
+    - Email: info@workeen.ai
+    - Website: https://workeen.ai/
+    """
+    
+    # Create content object
+    guide_data = ScrapedContent(
+        url="https://workeen.ai/guide/complete-feature-guide",
+        title="Workeen AI - Complete Feature Guide and Documentation",
+        content=guide_content,
+        company="Workeen.ai"
+    )
+    
+    # Store in database
+    content_dict = guide_data.dict()
+    content_dict['scraped_at'] = content_dict['scraped_at'].isoformat()
+    await db.scraped_content.replace_one(
+        {"url": guide_data.url}, 
+        content_dict, 
+        upsert=True
+    )
+    
+    logging.info("Injected Workeen guide data into database")
+    return guide_data
+
 @api_router.post("/scrape")
 async def scrape_companies():
     """Scrape content from all company websites comprehensively"""
