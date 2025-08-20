@@ -12,7 +12,7 @@ from datetime import datetime
 from typing import Dict, Any, List
 
 class RAGAssistantTester:
-    def __init__(self, base_url="https://info-buddy.preview.emergentagent.com"):
+    def __init__(self, base_url="https://smart-terracom.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.tests_run = 0
@@ -392,7 +392,7 @@ class RAGAssistantTester:
 def main():
     """Main test execution"""
     print("RAG Assistant Backend Testing Suite")
-    print("Testing against: https://info-buddy.preview.emergentagent.com")
+    print("Testing against: https://smart-terracom.preview.emergentagent.com")
     
     tester = RAGAssistantTester()
     results = tester.run_all_tests()
