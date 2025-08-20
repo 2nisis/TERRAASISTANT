@@ -209,27 +209,33 @@ backend:
 
   - task: "Face verification training photos response"
     implemented: true
-    working: false
+    working: true
     file: "server.py"
-    stuck_count: 1
+    stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "testing"
           comment: "Query 'Face Verification training: how many photos per guard?' not returning expected 'up to 4 photos' information. Direct response pattern may need enhancement."
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Query 'Face Verification training: how many photos per guard?' now correctly returns 'Face Verification training in QR-Patrol: Upload up to 4 photos per guard to train the face recognition system for accurate verification.' Direct response pattern working correctly."
 
   - task: "Azure AD login support response"
     implemented: true
-    working: false
+    working: true
     file: "server.py"
-    stuck_count: 1
+    stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "testing"
           comment: "Query 'Azure AD/Entra login option for QR-Patrol web app?' not recognizing Azure/Entra mentions or Microsoft sign-in support. Direct response pattern needs implementation."
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Query 'Azure AD/Entra login option for QR-Patrol web app?' now correctly returns 'Azure AD/Entra login option for QR-Patrol web app: Supported when enabled by administrators. Sign in with Microsoft becomes available after activation via support team.' Direct response pattern working correctly."
 
   - task: "QR-Patrol pattern variations support"
     implemented: true
