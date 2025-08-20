@@ -896,56 +896,56 @@ async def generate_rag_response(query: str, retrieved_chunks: List[Dict[str, Any
 - Provides real-time visibility into workforce operations"""
 
     # Workeen AI specific PDF guide questions (sign-in and first steps)
-    if any(term in query_lower for term in ['workeen', 'where', 'sign in', 'login']) and any(term in query_lower for term in ['where do i', 'where to', 'login url']):
+    if any(term in query_lower for term in ['where do i sign in', 'where to sign in', 'sign in url', 'login url']) and 'workeen' in query_lower:
         return "You sign in to Workeen AI at https://app.workeen.ai (official login screen)."
     
-    if any(term in query_lower for term in ['workeen', 'first login', 'what do i do']) and 'first' in query_lower:
+    if 'first login' in query_lower and 'workeen' in query_lower and any(term in query_lower for term in ['what do i do', 'what to do']):
         return "On first login to Workeen AI: Use the provided password, then change it via Company → Users."
     
-    if any(term in query_lower for term in ['workeen', 'forgot password', 'reset password', 'password reset']):
+    if any(term in query_lower for term in ['forgot password', 'forgotten password', 'reset password']) and 'workeen' in query_lower:
         return "To reset a forgotten Workeen AI password: Click 'Forgot your password? Click here', enter your email, then follow the reset email instructions."
     
-    if any(term in query_lower for term in ['workeen', 'time zone', 'timezone', 'set time zone']):
+    if any(term in query_lower for term in ['time zone', 'timezone']) and 'workeen' in query_lower and any(term in query_lower for term in ['set', 'how do i']):
         return "To set the time zone in Workeen AI: Go to User Profile → Settings → Time Zone (has global effect)."
     
     # Workeen AI company structure and departments
-    if any(term in query_lower for term in ['workeen', 'company details', 'enter company']) and any(term in query_lower for term in ['where', 'how']):
+    if 'company details' in query_lower and 'workeen' in query_lower and any(term in query_lower for term in ['where', 'how', 'enter']):
         return "To enter company details in Workeen AI: Go to Company → Company; you can add name, logo, and contact info."
     
-    if any(term in query_lower for term in ['workeen', 'department', 'create department']) and 'why' in query_lower:
+    if 'department' in query_lower and 'workeen' in query_lower and any(term in query_lower for term in ['why must', 'why create', 'at least one']):
         return "You must create at least one department in Workeen AI because the Main/Central department stores global data and can't hold employees—scheduling happens in lowest-level departments you create."
     
     # Workeen AI user roles
-    if any(term in query_lower for term in ['workeen', 'user roles', 'roles exist']) and any(term in query_lower for term in ['what', 'which']):
+    if any(term in query_lower for term in ['user roles', 'what roles']) and 'workeen' in query_lower and any(term in query_lower for term in ['exist', 'available']):
         return "Workeen AI user roles: Global Admin, Division Admin, and Manager."
     
-    if any(term in query_lower for term in ['workeen', 'global admin', 'admin do']) and any(term in query_lower for term in ['what can', 'capabilities']):
+    if 'global admin' in query_lower and 'workeen' in query_lower and any(term in query_lower for term in ['what can', 'do', 'capabilities']):
         return "A Global Admin in Workeen AI can: Manage global data (skills, categories, employment rules), handle billing/licenses, and schedule across all departments."
     
     # Workeen AI password requirements
-    if any(term in query_lower for term in ['workeen', 'password', 'complexity', 'password rule']):
+    if 'password' in query_lower and 'workeen' in query_lower and any(term in query_lower for term in ['complexity', 'rule', 'requirements']):
         return "Workeen AI password complexity rule: 8–20 characters including at least one lowercase, uppercase, number, and special character (@$!%*?&)."
     
     # Workeen AI employees and spots
-    if any(term in query_lower for term in ['workeen', 'add employees', 'where add']) and 'employee' in query_lower:
+    if 'add employees' in query_lower and 'workeen' in query_lower and 'where' in query_lower:
         return "In Workeen AI, add employees at: Employees page; only in lowest-level departments."
     
-    if any(term in query_lower for term in ['workeen', 'spots', 'what are spots']):
+    if any(term in query_lower for term in ['what are spots', 'spots definition']) and 'workeen' in query_lower:
         return "Spots in Workeen AI are: Specific places employees work—internal or at client premises—can carry Spot Skills (Mandatory/Desired)."
     
     # Workeen AI scheduling and templates
-    if any(term in query_lower for term in ['workeen', 'shift templates', 'why use templates']):
+    if 'shift templates' in query_lower and 'workeen' in query_lower and 'why' in query_lower:
         return "Use shift templates in Workeen AI to: Reuse patterns (with or without preassigned employees) to speed schedule creation and ensure fairness."
     
-    if any(term in query_lower for term in ['workeen', 'schedule design', 'approaches', 'scheduling approaches']):
+    if any(term in query_lower for term in ['schedule design', 'scheduling approaches']) and 'workeen' in query_lower:
         return "Workeen AI has two schedule design approaches: Manual or From templates; then assign manually or via AI."
     
     # Workeen AI publishing
-    if any(term in query_lower for term in ['workeen', 'publish', 'finished plan']) and 'how' in query_lower:
+    if 'publish' in query_lower and 'workeen' in query_lower and any(term in query_lower for term in ['finished plan', 'how do i']):
         return "To publish a finished plan in Workeen AI: Go to Publish → Unpublished Shifts; plan becomes available to employees (solid borders)."
     
     # Workeen AI UI areas
-    if any(term in query_lower for term in ['workeen', 'ui areas', 'main ui', 'interface areas']):
+    if any(term in query_lower for term in ['ui areas', 'main ui', 'interface areas']) and 'workeen' in query_lower:
         return "Workeen AI has three main UI areas: Panel (top: settings/theme/sign out/notifications), Menu (left), Main Workspace (center)."
 
     # Workeen AI comprehensive features and automation
