@@ -101,3 +101,99 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Address failing test cases in RAG assistant, specifically QRPatrol checkpoint types, pricing queries, and Workeen AI pricing accuracy issues. Enhance direct response mechanism and improve learning center scraping."
+
+backend:
+  - task: "Enhanced QRPatrol checkpoint types response"
+    implemented: false
+    working: false
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Current query 'Which checkpoint types does QR-Patrol support?' not returning expected: QR codes, NFC tags, Beacons, Virtual checkpoints"
+  
+  - task: "Enhanced QRPatrol pricing accuracy"
+    implemented: false  
+    working: false
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "QRPatrol pricing queries not returning specific Base ~2.46 USD, Pro ~4.91 USD, Gold ~9.25 USD values"
+          
+  - task: "Enhanced Workeen AI pricing accuracy"
+    implemented: false
+    working: false
+    file: "server.py"
+    stuck_count: 0
+    priority: "high" 
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Workeen AI pricing occasionally fails to return correct $2/employee/month information"
+          
+  - task: "Learning center comprehensive scraping"
+    implemented: false
+    working: false
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Need to scrape learning.qrpatrol.com and Workeen learning center for User Guides and detailed documentation"
+          
+  - task: "Add Workeen PDF guide content"
+    implemented: false
+    working: false
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Need to extract and add content from uploaded Workeen guide PDF"
+
+frontend:
+  - task: "Frontend functionality preserved"
+    implemented: true
+    working: true
+    file: "App.js"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Frontend should remain unchanged, focus on backend improvements"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Enhanced QRPatrol checkpoint types response"
+    - "Enhanced QRPatrol pricing accuracy"
+    - "Enhanced Workeen AI pricing accuracy"
+    - "Learning center comprehensive scraping"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"
+      message: "Starting implementation of failing test case fixes with additive data approach. Focus on improving direct response patterns and comprehensive learning center scraping."
