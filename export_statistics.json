@@ -1,0 +1,47 @@
+{
+  "export_summary": {
+    "total_documents": 685,
+    "export_timestamp": "2025-08-21T06:43:50.074738+00:00",
+    "files_created": [
+      "mongodb_complete_export.json",
+      "mongodb_export_summary.csv",
+      "export_statistics.json"
+    ]
+  },
+  "company_breakdown": {
+    "QRPatrol": 275,
+    "Terracom SA": 178,
+    "Workeen.ai": 12,
+    "QRPatrol Learning Center": 220
+  },
+  "sample_urls": {
+    "QRPatrol": [
+      "https://www.qrpatrol.com/",
+      "https://www.qrpatrol.com/el/global-partners",
+      "https://www.qrpatrol.com/file/1816",
+      "https://www.qrpatrol.com/qr-patrol-gold",
+      "https://www.qrpatrol.com/de/qr-patrol-gold"
+    ],
+    "Terracom SA": [
+      "https://www.terracom.gr/",
+      "https://www.terracom.gr/el/blog/terracom-participated-ces2018",
+      "https://www.terracom.gr/el/etaireia",
+      "https://www.terracom.gr/el/workeenai",
+      "https://www.terracom.gr/el/privacy-policy"
+    ],
+    "Workeen.ai": [
+      "https://workeen.ai/pricing-info",
+      "https://workeen.ai/complete-features",
+      "https://workeen.ai/legal-corporate",
+      "https://workeen.ai/guide/comprehensive-user-guide",
+      "https://workeen.ai/guide/pricing-and-plans"
+    ],
+    "QRPatrol Learning Center": [
+      "https://learning.qrpatrol.com/",
+      "https://learning.qrpatrol.com/docs/timeline-tab",
+      "https://learning.qrpatrol.com/docs/real-time-incident-reporting",
+      "https://learning.qrpatrol.com/docs-category/advanced-customized-reporting-tool",
+      "https://learning.qrpatrol.com/docs/business-intelligence-personalized-reporting-tool"
+    ]
+  }
+}
