@@ -1425,6 +1425,53 @@ IMPORTANT GUIDELINES:
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
+@api_router.get("/export-data")
+async def export_database_data():
+    """Export all scraped content as JSON documents"""
+    try:
+        # Get all documents from database
+        content = await db.scraped_content.find().to_list(1000)
+        
+        # Convert ObjectId to string for JSON serialization
+        for doc in content:
+            if '_id' in doc:
+                doc['_id'] = str(doc['_id'])
+        
+        return {
+            "total_documents": len(content),
+            "export_timestamp": datetime.now(timezone.utc).isoformat(),
+            "documents": content
+        }
+    except Exception as e:
+        logging.error(f"Error exporting data: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to export data: {str(e)}")
+
+@api_router.get("/export-data-csv")
+async def export_database_data_csv():
+    """Export all scraped content as CSV format"""
+    try:
+        # Get all documents from database
+        content = await db.scraped_content.find().to_list(1000)
+        
+        # Convert to CSV format
+        csv_rows = []
+        csv_rows.append("id,url,title,company,scraped_at,content_preview")
+        
+        for doc in content:
+            content_preview = doc.get('content', '')[:200].replace('\n', ' ').replace(',', ';')
+            csv_row = f'"{str(doc.get("_id", ""))}","{doc.get("url", "")}","{doc.get("title", "")}","{doc.get("company", "")}","{doc.get("scraped_at", "")}","{content_preview}..."'
+            csv_rows.append(csv_row)
+        
+        return {
+            "total_documents": len(content),
+            "export_timestamp": datetime.now(timezone.utc).isoformat(),
+            "csv_data": "\n".join(csv_rows),
+            "download_instructions": "Copy the csv_data field to a .csv file"
+        }
+    except Exception as e:
+        logging.error(f"Error exporting CSV data: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to export CSV data: {str(e)}")
+
 async def scrape_qrpatrol_learning_center_comprehensive():
     """Comprehensive scraping of QR-Patrol Learning Center with all sections"""
     
