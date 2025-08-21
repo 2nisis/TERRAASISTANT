@@ -1425,6 +1425,104 @@ IMPORTANT GUIDELINES:
 async def root():
     return {"message": "RAG Assistant API - Ready to help with Terracom SA, Workeen.ai, and QRPatrol queries"}
 
+@api_router.post("/save-export-files")
+async def save_export_files():
+    """Export and save JSON and CSV files to project directory"""
+    try:
+        # Get all documents from database
+        content = await db.scraped_content.find().to_list(1000)
+        
+        # Convert ObjectId to string for JSON serialization
+        for doc in content:
+            if '_id' in doc:
+                doc['_id'] = str(doc['_id'])
+        
+        export_timestamp = datetime.now(timezone.utc).isoformat()
+        
+        # === SAVE JSON FILE ===
+        json_data = {
+            "total_documents": len(content),
+            "export_timestamp": export_timestamp,
+            "database": "test_database",
+            "collection": "scraped_content",
+            "description": "Complete MongoDB export of RAG Assistant scraped content",
+            "companies_included": ["Workeen.ai", "QRPatrol", "Terracom SA"],
+            "documents": content
+        }
+        
+        json_file_path = "/app/mongodb_complete_export.json"
+        with open(json_file_path, 'w', encoding='utf-8') as f:
+            json.dump(json_data, f, indent=2, ensure_ascii=False)
+        
+        # === SAVE CSV FILE ===
+        csv_rows = []
+        # CSV Header
+        csv_rows.append("document_id,url,title,company,scraped_at,content_length,content_preview")
+        
+        # CSV Data
+        for doc in content:
+            content_text = doc.get('content', '')
+            content_preview = content_text[:300].replace('\n', ' ').replace('"', '""').replace(',', ';')
+            title_clean = doc.get("title", "").replace('"', '""')
+            csv_row = f'"{str(doc.get("_id", ""))}","{doc.get("url", "")}","{title_clean}","{doc.get("company", "")}","{doc.get("scraped_at", "")}",{len(content_text)},"{content_preview}..."'
+            csv_rows.append(csv_row)
+        
+        csv_file_path = "/app/mongodb_export_summary.csv"
+        with open(csv_file_path, 'w', encoding='utf-8') as f:
+            f.write("\n".join(csv_rows))
+        
+        # === SAVE STATISTICS FILE ===
+        # Count documents by company
+        company_stats = {}
+        for doc in content:
+            company = doc.get('company', 'Unknown')
+            company_stats[company] = company_stats.get(company, 0) + 1
+        
+        stats_data = {
+            "export_summary": {
+                "total_documents": len(content),
+                "export_timestamp": export_timestamp,
+                "files_created": [
+                    "mongodb_complete_export.json",
+                    "mongodb_export_summary.csv",
+                    "export_statistics.json"
+                ]
+            },
+            "company_breakdown": company_stats,
+            "sample_urls": {
+                company: [doc.get('url', '') for doc in content if doc.get('company') == company][:5]
+                for company in company_stats.keys()
+            }
+        }
+        
+        stats_file_path = "/app/export_statistics.json"
+        with open(stats_file_path, 'w', encoding='utf-8') as f:
+            json.dump(stats_data, f, indent=2, ensure_ascii=False)
+        
+        return {
+            "success": True,
+            "message": "Export files saved successfully to project directory",
+            "files_created": {
+                "json_export": "mongodb_complete_export.json",
+                "csv_export": "mongodb_export_summary.csv", 
+                "statistics": "export_statistics.json"
+            },
+            "file_locations": {
+                "json_file": json_file_path,
+                "csv_file": csv_file_path,
+                "stats_file": stats_file_path
+            },
+            "export_summary": {
+                "total_documents": len(content),
+                "export_timestamp": export_timestamp,
+                "company_breakdown": company_stats
+            }
+        }
+        
+    except Exception as e:
+        logging.error(f"Error saving export files: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to save export files: {str(e)}")
+
 @api_router.get("/export-data")
 async def export_database_data():
     """Export all scraped content as JSON documents"""
